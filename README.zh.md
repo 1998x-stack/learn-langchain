@@ -2,7 +2,7 @@
 
 不是 API 使用教程，而是通过最小实现理解框架抽象。参考 learn-claude-code 的独立章节教学方式。
 
-当前阶段：Phase 02，Runnable → Sequence → Parallel → 执行协议。后续阶段见 [ROADMAP](ROADMAP.md)。
+当前阶段：Phase 03，工具抽象 → 模型绑定 → Agent Loop。后续阶段见 [ROADMAP](ROADMAP.md)。
 
 ```sh
 python -m s01_raw_llm.code
@@ -24,3 +24,7 @@ python -m unittest discover -s tests -v
 - [S06 Parallel](s06_parallel/README.zh.md)
 - [S07 Execution](s07_execution/README.zh.md)
 - [Phase 2 验收](docs/architecture/phase-02.md)
+
+- [S08 Tools](s08_tools/README.zh.md)
+- [S09 Agent Loop](s09_agent_loop/README.zh.md)
+- [Phase 3 验收](docs/architecture/phase-03.md)

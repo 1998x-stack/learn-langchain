@@ -21,8 +21,8 @@ class AnthropicChatModel(BaseChatModel):
                 if conversation:
                     raise ValueError("only leading system messages supported")
                 systems.append(m.content)
-            elif isinstance(m, ToolMessage):
-                raise ValueError("tool conversations are introduced in Phase 3")
+            elif isinstance(m, ToolMessage) or (isinstance(m, AIMessage) and m.tool_calls):
+                raise ValueError("Anthropic tool protocol is not implemented")
             else:
                 conversation.append(to_wire(m))
         if not conversation:
