@@ -1,5 +1,63 @@
-# Learn LangChain
+# Learn LangChain — build LangChain & LangGraph from scratch
 
-Build a small LangChain and LangGraph from scratch, one mechanism at a time.
+One mechanism at a time. Learn the framework by implementing its contracts, not by memorizing its APIs. Inspired by [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code).
 
-The repository is being initialized. Phase 1 introduces raw model calls, messages and provider adapters.
+[中文](README.zh.md) · [Roadmap](ROADMAP.md) · [Source baseline](docs/upstream_analysis/baseline.md) · [Contributor rules](AGENTS.md)
+
+## Start here
+
+Python 3.11+. The mini framework and offline tests use only the standard library.
+
+```sh
+git clone https://github.com/1998x-stack/learn-langchain
+cd learn-langchain
+python -m s01_raw_llm.code
+python -m s02_messages.code
+python -m s03_chat_model.code
+python -m unittest discover -s tests -v
+```
+
+The default is deterministic **offline fixture/fake mode**, not a real inference run. Live mode explicitly opts in:
+```sh
+cp .env.example .env
+# Edit .env with a real key, then export variables in your shell.
+set -a; . ./.env; set +a
+python -m s01_raw_llm.code --live
+python -m s03_chat_model.code --live
+```
+
+Optional upstream comparison:
+```sh
+python -m pip install -e '.[parity]'
+python -m s02_messages.official
+python -m s03_chat_model.official
+python -m unittest discover -s tests/parity -v
+```
+
+## Curriculum
+
+| Phase | Sessions | Artifact status |
+|---|---|---|
+| 01 Model abstraction | [S01](s01_raw_llm/) · [S02](s02_messages/) · [S03](s03_chat_model/) | Implemented; see CI for verification |
+| 02 Runnable & LCEL | S04–S07 | Planned |
+| 03 Tools & Agent Loop | S08–S09 | Planned |
+| 04 Retrieval & RAG | S10–S12 | Planned |
+| 05 Graph Runtime | S13–S16 | Planned |
+| 06 Persistence & Memory | S17–S19 | Planned |
+| 07 Agent Harness | S20–S22 | Planned |
+| 08 Production Integration | S23–S24 | Planned |
+
+Each lesson has narrative, runnable code, upstream comparison (where applicable) and tests. The accumulated package lives in mini_langchain/. Lessons deliberately omit production features; they are not drop-in replacements. No live benchmark results are claimed.
+
+## Phase 1 architecture
+
+```mermaid
+flowchart LR
+    A[Raw request] --> B[Message objects]
+    B --> C[BaseChatModel]
+    C --> D[OpenAI-compatible adapter]
+    C --> E[Anthropic adapter]
+    C --> F[Fake model]
+```
+
+Read [the phase acceptance contract](docs/architecture/phase-01.md). Later phases add runnable composition, tool calling, graph runtime and durability.
