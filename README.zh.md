@@ -2,7 +2,7 @@
 
 不是 API 使用教程，而是通过最小实现理解框架抽象。参考 learn-claude-code 的独立章节教学方式。
 
-当前阶段：Phase 03，工具抽象 → 模型绑定 → Agent Loop。后续阶段见 [ROADMAP](ROADMAP.md)。
+当前阶段：Phase 04，文档切片 → 向量索引 → Fixed / Agentic RAG。后续阶段见 [ROADMAP](ROADMAP.md)。
 
 ```sh
 python -m s01_raw_llm.code
@@ -28,3 +28,9 @@ python -m unittest discover -s tests -v
 - [S08 Tools](s08_tools/README.zh.md)
 - [S09 Agent Loop](s09_agent_loop/README.zh.md)
 - [Phase 3 验收](docs/architecture/phase-03.md)
+
+- [S10 Documents](s10_documents/README.zh.md)
+- [S11 VectorStore](s11_vectorstore/README.zh.md)
+- [S12 Retrieval](s12_retrieval/README.zh.md)
+- [Phase 4 验收](docs/architecture/phase-04.md)
+- 运行 `python -m benchmarks.retrieval_eval` 获取真实检索排名指标（小型词法基线，不代表语义检索效果）。

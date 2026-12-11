@@ -1,0 +1,1 @@
+StateGraph connects nodes and edges around shared state. Reducers combine state updates. Parallel nodes in a superstep read a consistent snapshot before updates become visible.

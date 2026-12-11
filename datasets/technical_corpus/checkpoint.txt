@@ -1,0 +1,1 @@
+A checkpointer saves execution state at superstep boundaries. A thread ID identifies a conversation. Durable checkpoints support interruption and resume after a process restart.

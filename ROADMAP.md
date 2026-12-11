@@ -20,3 +20,7 @@ Each phase is a cumulative branch. Main advances only after verification. Status
 3. Document supported and unsupported behavior; provide demo and failure cases.
 4. Run offline tests and optional upstream parity tests. Record live results only if actually run.
 5. Preserve phase branch; advance main only on green validation. No fabricated traces or measurements.
+
+## Current implementation
+
+Phases 01–04 implemented (CI is verification evidence). Phase 05 introduces the graph runtime. Phase 04 uses a lexical hashing baseline instead of a neural embedding provider to keep offline reproduction dependency-free.

@@ -1,0 +1,1 @@
+Evaluation compares outputs with reference cases. Tracing records model calls and tool calls. Retrieval recall measures how many relevant documents appear among returned results.

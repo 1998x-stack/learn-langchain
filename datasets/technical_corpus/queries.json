@@ -1,0 +1,71 @@
+[
+  {
+    "query": "What does a Runnable sequence do?",
+    "relevant": [
+      "runnable"
+    ],
+    "answer": "It passes output to the next computation."
+  },
+  {
+    "query": "Which message carries a tool call ID?",
+    "relevant": [
+      "tools"
+    ],
+    "answer": "Tool result message."
+  },
+  {
+    "query": "Which similarity metric ranks vector store chunks?",
+    "relevant": [
+      "retrieval"
+    ],
+    "answer": "Cosine similarity."
+  },
+  {
+    "query": "How do reducers combine state updates?",
+    "relevant": [
+      "graph"
+    ],
+    "answer": "Reducers combine shared state updates."
+  },
+  {
+    "query": "What saves execution state for resume after restart?",
+    "relevant": [
+      "checkpoint"
+    ],
+    "answer": "A checkpointer."
+  },
+  {
+    "query": "How does a store share knowledge across threads?",
+    "relevant": [
+      "memory"
+    ],
+    "answer": "Through namespaces and keys."
+  },
+  {
+    "query": "What wraps model calls and enforces approval policies?",
+    "relevant": [
+      "middleware"
+    ],
+    "answer": "Agent middleware."
+  },
+  {
+    "query": "What measures relevant documents returned by retrieval?",
+    "relevant": [
+      "evaluation"
+    ],
+    "answer": "Retrieval recall."
+  },
+  {
+    "query": "How do state updates and durable checkpoints relate to superstep boundaries?",
+    "relevant": [
+      "graph",
+      "checkpoint"
+    ],
+    "answer": "Updates become visible at the barrier; a checkpointer saves execution state at boundaries."
+  },
+  {
+    "query": "zzzquux nonexistent extraterrestrial recipe",
+    "relevant": [],
+    "answer": "INSUFFICIENT_EVIDENCE"
+  }
+]
