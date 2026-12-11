@@ -20,6 +20,10 @@ jobs:
           python -m s01_raw_llm.code
           python -m s02_messages.code
           python -m s03_chat_model.code
+          python -m s04_runnable.code
+          python -m s05_sequence.code
+          python -m s06_parallel.code
+          python -m s07_execution.code
   parity:
     runs-on: ubuntu-latest
     steps:
@@ -32,3 +36,7 @@ jobs:
       - run: |
           python -m s02_messages.official
           python -m s03_chat_model.official
+          python -m s04_runnable.official
+          python -m s05_sequence.official
+          python -m s06_parallel.official
+          python -m s07_execution.official

@@ -39,7 +39,7 @@ python -m unittest discover -s tests/parity -v
 | Phase | Sessions | Artifact status |
 |---|---|---|
 | 01 Model abstraction | [S01](s01_raw_llm/) · [S02](s02_messages/) · [S03](s03_chat_model/) | Implemented; see CI for verification |
-| 02 Runnable & LCEL | S04–S07 | Planned |
+| 02 Runnable & LCEL | [S04](s04_runnable/) · [S05](s05_sequence/) · [S06](s06_parallel/) · [S07](s07_execution/) | Implemented; see CI for verification |
 | 03 Tools & Agent Loop | S08–S09 | Planned |
 | 04 Retrieval & RAG | S10–S12 | Planned |
 | 05 Graph Runtime | S13–S16 | Planned |
@@ -61,3 +61,15 @@ flowchart LR
 ```
 
 Read [the phase acceptance contract](docs/architecture/phase-01.md). Later phases add runnable composition, tool calling, graph runtime and durability.
+
+## Phase 2 architecture
+
+```python
+from mini_langchain.core.prompts import PromptTemplate
+from mini_langchain.models.fake import FakeChatModel
+from mini_langchain.core.parsers import StrOutputParser
+chain = PromptTemplate('Explain {topic}') | FakeChatModel(['scripted answer']) | StrOutputParser()
+print(chain.invoke({'topic': 'LCEL'}))
+```
+
+Run `python -m s07_execution.code` for batch and stream examples. [Acceptance contract](docs/architecture/phase-02.md) · [Upstream mapping](docs/upstream_analysis/phase-02.md).

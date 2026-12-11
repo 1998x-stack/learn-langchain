@@ -2,7 +2,7 @@
 
 不是 API 使用教程，而是通过最小实现理解框架抽象。参考 learn-claude-code 的独立章节教学方式。
 
-当前阶段：Phase 01，模型调用 → 消息协议 → 模型适配器。其余七阶段见 [ROADMAP](ROADMAP.md)。
+当前阶段：Phase 02，Runnable → Sequence → Parallel → 执行协议。后续阶段见 [ROADMAP](ROADMAP.md)。
 
 ```sh
 python -m s01_raw_llm.code
@@ -18,3 +18,9 @@ python -m unittest discover -s tests -v
 - [S03 模型适配器](s03_chat_model/README.zh.md)
 - [验收标准](docs/architecture/phase-01.md)
 - [源码基线](docs/upstream_analysis/baseline.md)
+
+- [S04 Runnable](s04_runnable/README.zh.md)
+- [S05 Sequence](s05_sequence/README.zh.md)
+- [S06 Parallel](s06_parallel/README.zh.md)
+- [S07 Execution](s07_execution/README.zh.md)
+- [Phase 2 验收](docs/architecture/phase-02.md)
