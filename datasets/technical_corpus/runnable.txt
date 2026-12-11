@@ -1,0 +1,1 @@
+Runnable defines a uniform invoke contract. A sequence passes the output of one computation into the next. Parallel branches receive the same input. Streaming requires transforms that can consume incremental chunks.

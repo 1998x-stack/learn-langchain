@@ -41,7 +41,7 @@ python -m unittest discover -s tests/parity -v
 | 01 Model abstraction | [S01](s01_raw_llm/) · [S02](s02_messages/) · [S03](s03_chat_model/) | Implemented; see CI for verification |
 | 02 Runnable & LCEL | [S04](s04_runnable/) · [S05](s05_sequence/) · [S06](s06_parallel/) · [S07](s07_execution/) | Implemented; see CI for verification |
 | 03 Tools & Agent Loop | [S08](s08_tools/) · [S09](s09_agent_loop/) | Implemented; see CI for verification |
-| 04 Retrieval & RAG | S10–S12 | Planned |
+| 04 Retrieval & RAG | [S10](s10_documents/) · [S11](s11_vectorstore/) · [S12](s12_retrieval/) | Implemented; see CI for verification |
 | 05 Graph Runtime | S13–S16 | Planned |
 | 06 Persistence & Memory | S17–S19 | Planned |
 | 07 Agent Harness | S20–S22 | Planned |
@@ -88,3 +88,20 @@ flowchart TD
 ```
 
 Run `python -m s08_tools.code` and `python -m s09_agent_loop.code`. Fake mode scripts the model, but executes local tools. Use `--live` for a configured DeepSeek/OpenAI model; DeepSeek tool mode explicitly disables thinking. [Acceptance](docs/architecture/phase-03.md) · [Source mapping](docs/upstream_analysis/phase-03.md).
+
+## Phase 4 architecture
+
+```mermaid
+flowchart LR
+    A[Source documents] --> B[Chunks + offsets]
+    B --> C[Embeddings]
+    C --> D[Cosine index]
+    Q[Question] --> R[Retriever]
+    D --> R
+    R --> F[Fixed LCEL RAG]
+    R --> G[Agent search tool]
+    F --> E[Answer + evidence]
+    G --> E
+```
+
+Run `python -m s12_retrieval.code` and `python -m benchmarks.retrieval_eval`. Local lexical hashing is not neural embeddings. Default model answers are scripted; retrieval metrics are computed from actual rankings. [Acceptance](docs/architecture/phase-04.md) · [Source mapping](docs/upstream_analysis/phase-04.md).

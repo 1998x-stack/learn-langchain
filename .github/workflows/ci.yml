@@ -26,6 +26,17 @@ jobs:
           python -m s07_execution.code
           python -m s08_tools.code
           python -m s09_agent_loop.code
+          python -m s10_documents.code
+          python -m s11_vectorstore.code
+          python -m s12_retrieval.code
+      - name: Retrieval evaluation
+        run: |
+          set -o pipefail
+          python -m benchmarks.retrieval_eval | tee retrieval-eval.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-eval-${{ matrix.python }}
+          path: retrieval-eval.jsonl
   parity:
     runs-on: ubuntu-latest
     steps:
@@ -44,3 +55,6 @@ jobs:
           python -m s07_execution.official
           python -m s08_tools.official
           python -m s09_agent_loop.official
+          python -m s10_documents.official
+          python -m s11_vectorstore.official
+          python -m s12_retrieval.official

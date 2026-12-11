@@ -1,0 +1,1 @@
+Tool calling exposes function names and JSON schemas to a model. The runtime validates arguments and executes registered tools. Tool result messages carry a tool call ID to correlate responses with requests.

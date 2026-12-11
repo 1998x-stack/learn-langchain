@@ -1,0 +1,1 @@
+Retrieval starts with document chunks and embeddings. A vector store ranks chunks using cosine similarity. Metadata filters restrict candidates. A retriever returns documents for a query.

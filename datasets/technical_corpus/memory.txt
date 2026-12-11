@@ -1,0 +1,1 @@
+Long term memory uses a store with namespaces and keys. A store can share knowledge across threads. Short term memory is conversation state associated with a thread.
