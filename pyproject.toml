@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "learn-langchain"
+version = "0.1.0"
+description = "A teaching implementation of LangChain and LangGraph mechanisms"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+parity = ["langchain-core==1.9.4"]
+
+[tool.setuptools.packages.find]
+include = ["mini_langchain*"]

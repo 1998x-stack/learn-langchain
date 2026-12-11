@@ -1,0 +1,20 @@
+# Learn LangChain：从零实现 LangChain 与 LangGraph
+
+不是 API 使用教程，而是通过最小实现理解框架抽象。参考 learn-claude-code 的独立章节教学方式。
+
+当前阶段：Phase 01，模型调用 → 消息协议 → 模型适配器。其余七阶段见 [ROADMAP](ROADMAP.md)。
+
+```sh
+python -m s01_raw_llm.code
+python -m s02_messages.code
+python -m s03_chat_model.code
+python -m unittest discover -s tests -v
+```
+
+默认离线运行。真实调用须设置环境变量并显式添加 --live。配置示例中的 key 是占位符；不要提交真实凭据。官方框架仅在可选对照测试使用，最小实现不依赖它。
+
+- [S01 原生 API](s01_raw_llm/README.zh.md)
+- [S02 消息协议](s02_messages/README.zh.md)
+- [S03 模型适配器](s03_chat_model/README.zh.md)
+- [验收标准](docs/architecture/phase-01.md)
+- [源码基线](docs/upstream_analysis/baseline.md)
