@@ -40,7 +40,7 @@ python -m unittest discover -s tests/parity -v
 |---|---|---|
 | 01 Model abstraction | [S01](s01_raw_llm/) · [S02](s02_messages/) · [S03](s03_chat_model/) | Implemented; see CI for verification |
 | 02 Runnable & LCEL | [S04](s04_runnable/) · [S05](s05_sequence/) · [S06](s06_parallel/) · [S07](s07_execution/) | Implemented; see CI for verification |
-| 03 Tools & Agent Loop | S08–S09 | Planned |
+| 03 Tools & Agent Loop | [S08](s08_tools/) · [S09](s09_agent_loop/) | Implemented; see CI for verification |
 | 04 Retrieval & RAG | S10–S12 | Planned |
 | 05 Graph Runtime | S13–S16 | Planned |
 | 06 Persistence & Memory | S17–S19 | Planned |
@@ -73,3 +73,18 @@ print(chain.invoke({'topic': 'LCEL'}))
 ```
 
 Run `python -m s07_execution.code` for batch and stream examples. [Acceptance contract](docs/architecture/phase-02.md) · [Upstream mapping](docs/upstream_analysis/phase-02.md).
+
+## Phase 3 architecture
+
+```mermaid
+flowchart TD
+  A[Messages] --> B[Bound model]
+  B --> C{Tool calls?}
+  C -->|No| D[Final answer]
+  C -->|Yes| E[ID and budget checks]
+  E --> F[Registry + validated execution]
+  F --> G[ToolMessage]
+  G --> B
+```
+
+Run `python -m s08_tools.code` and `python -m s09_agent_loop.code`. Fake mode scripts the model, but executes local tools. Use `--live` for a configured DeepSeek/OpenAI model; DeepSeek tool mode explicitly disables thinking. [Acceptance](docs/architecture/phase-03.md) · [Source mapping](docs/upstream_analysis/phase-03.md).
