@@ -79,8 +79,11 @@ def deterministic_approval():
                 return self
 
             def _generate(self, messages, stop=None, run_manager=None, **kwargs):
-                reply = OAIMessage(content="", tool_calls=[
-                    {"name": "save_note", "args": {"text": "approved"}, "id": "n1", "type": "tool_call"}])
+                if any(m.type=="tool" for m in messages):
+                    reply=OAIMessage(content="done")
+                else:
+                    reply = OAIMessage(content="", tool_calls=[
+                        {"name": "save_note", "args": {"text": "approved"}, "id": "n1", "type": "tool_call"}])
                 return ChatResult(generations=[ChatGeneration(message=reply)])
 
         from langgraph.checkpoint.memory import InMemorySaver
@@ -91,7 +94,9 @@ def deterministic_approval():
         config = {"configurable": {"thread_id": "a"}}
         graph.invoke({"messages": [OHumanMessage("save a note")]}, config)
         before = len(effects)
-        graph.invoke(Command(resume=True), config)
+        output=graph.invoke(Command(resume=True), config)
+        if output["messages"][-1].content!="done" or graph.get_state(config).next:
+            raise AssertionError("official approval did not complete")
         return before, len(effects)
 
     def mini():
@@ -120,6 +125,8 @@ def deterministic_approval():
     official_before, official_after = official()
     effects.clear()
     mini_before, mini_after, mini_status = mini()
+    if (mini_before,official_before,mini_after,official_after,mini_status)!=(0,0,1,1,"completed"):
+        raise AssertionError("approval parity invariant failed")
     return {
         "mini": {"effects_before_approval": mini_before, "effects_after_approval": mini_after,
                  "final_status": mini_status},

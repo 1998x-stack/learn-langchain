@@ -49,15 +49,28 @@ class State(TypedDict):
     total: int
 
 
+def _witness(path):
+    with Path(path).open("a",encoding="utf-8") as out:
+        out.write("completed\n")
+        out.flush()
+        os.fsync(out.fileno())
+
+def _witness_count(path):
+    path=Path(path)
+    return len(path.read_text(encoding="utf-8").splitlines()) if path.exists() else 0
+
 def _counter_graph(checkpoint, effects, crash_at=None):
     counter = IdempotentCounter(effects)
 
     def call_model(state):
         if crash_at == "before_model":
             os._exit(CRASH_EXIT)
+        # A real local fixture model invocation, never network inference.
+        reply=FakeChatModel([AIMessage("ready")]).invoke("prepare")
+        if reply.content!="ready":
+            raise AssertionError("fixture response mismatch")
+        _witness(Path(checkpoint).parent/"model-attempts.log")
         if crash_at == "after_model_before_commit":
-            # The node produced its update, then the process died before the
-            # barrier committed. Nothing from this superstep survives.
             os._exit(CRASH_EXIT)
         return {}
 
@@ -91,6 +104,8 @@ def run_counter_scenario(root, crash_at):
     before = SQLiteSaver(checkpoint).get("t")
     counter = IdempotentCounter(effects)
     effect_after_crash = counter.value()
+    witness=checkpoint.parent/"model-attempts.log"
+    model_attempts_before=_witness_count(witness)
     runtime, counter = _counter_graph(checkpoint, effects)
     resumed = runtime.resume("t")
     return {
@@ -105,34 +120,35 @@ def run_counter_scenario(root, crash_at):
         "duplicate_effects": max(0, counter.value() - 7),
         "receipt_count": counter.receipt_count(),
         "worker_traceback": "Traceback" in (child.stderr or ""),
+        "model_attempts_after_crash":model_attempts_before,
+        "model_attempts_after_resume":_witness_count(witness),
     }
 
 
 def run_checkpoint_scenario(root):
-    """Chroma-free variant: crash immediately after the committed superstep."""
-    checkpoint = Path(root) / "checkpoint.sqlite"
-    effects = Path(root) / "effects.sqlite"
-    runtime, _ = _counter_graph(checkpoint, effects)
-    frame = runtime.start("t", {"operation_id": "op-1", "delta": 7, "total": 0})
-    committed, _ = runtime.advance("t", frame.version)
-    child = subprocess.run([sys.executable, __file__, "--worker", "exit", str(CRASH_EXIT)],
-                           timeout=60, check=False, capture_output=True, text=True)
-    counter = IdempotentCounter(effects)
-    runtime, counter = _counter_graph(checkpoint, effects)
-    resumed = runtime.resume("t")
-    return {
-        "crash_exit": child.returncode,
-        "committed_version_before_crash": committed.version,
-        "checkpoint_version_after_crash": SQLiteSaver(checkpoint).get("t").version,
-        "effect_after_crash": counter.value(),
-        "final_version": resumed.version,
-        "final_total": resumed.frame.state["total"],
-        "effect_after_resume": counter.value(),
-        "expected_effects": 7,
-        "duplicate_effects": max(0, counter.value() - 7),
-        "receipt_count": counter.receipt_count(),
-        "resume_replayed_a_committed_step": resumed.version != committed.version,
-    }
+    """The child itself commits the model barrier, then dies."""
+    checkpoint=Path(root)/"checkpoint.sqlite"
+    effects=Path(root)/"effects.sqlite"
+    witness=Path(root)/"model-attempts.log"
+    runtime,_=_counter_graph(checkpoint,effects)
+    runtime.start("t",{"operation_id":"op-1","delta":7,"total":0})
+    child=subprocess.run([sys.executable,__file__,"--worker","checkpoint",
+                          str(checkpoint),str(effects)],timeout=60,check=False,capture_output=True,text=True)
+    runtime,counter=_counter_graph(checkpoint,effects)
+    before=runtime.inspect("t")
+    attempts_before=_witness_count(witness)
+    effect_before=counter.value()
+    resumed=runtime.resume("t")
+    attempts_after=_witness_count(witness)
+    return {"crash_exit":child.returncode,"checkpoint_version_after_crash":before.checkpoint.version,
+            "pending_after_crash":[t.node for t in before.checkpoint.frame.pending],
+            "effect_after_crash":effect_before,"final_version":resumed.version,
+            "final_total":resumed.frame.state["total"],"effect_after_resume":counter.value(),
+            "expected_effects":7,"duplicate_effects":max(0,counter.value()-7),
+            "receipt_count":counter.receipt_count(),
+            "model_attempts_after_crash":attempts_before,"model_attempts_after_resume":attempts_after,
+            "resume_replayed_a_committed_step":attempts_after!=attempts_before,
+            "worker_traceback":"Traceback" in (child.stderr or "")}
 
 
 def _note_tool(counter):
@@ -183,6 +199,17 @@ def run_agent_scenario(root, crash_at):
     }
 
 
+def _memory_tool(store,witness,*,crash=False):
+    @tool
+    def save_note(text:str)->str:
+        """Save an approved note."""
+        item=store.put_once(("u","notes"),"note-1",{"text":text})
+        _witness(witness)
+        if crash:
+            os._exit(CRASH_EXIT)
+        return item.key
+    return save_note
+
 def run_memory_scenario(root):
     """Memory committed before the run completes cannot be duplicated on replay."""
     store_path = Path(root) / "memory.sqlite"
@@ -192,13 +219,19 @@ def run_memory_scenario(root):
         timeout=60, check=False, capture_output=True, text=True)
     items_after_first = len(SQLiteStore(store_path).search(("u", "notes")))
     reopened = SQLiteSaver(checkpoint).get("t")
-    replay_agent = create_agent(FakeChatModel([AIMessage("done")]), [],
-                                checkpointer=SQLiteSaver(checkpoint))
+    witness=Path(root)/"memory-attempts.log"
+    attempts_before=_witness_count(witness)
+    store=SQLiteStore(store_path)
+    replay_agent=create_agent(FakeChatModel([AIMessage("done")]),[_memory_tool(store,witness)],
+                              checkpointer=SQLiteSaver(checkpoint),approval_tools=["save_note"])
+    successful_result=False
     try:
-        resumed = replay_agent.resume("t", user_id="u")
-        resumed_status = resumed.status
+        resumed=replay_agent.resume("t",user_id="u")
+        resumed_status=resumed.status
+        successful_result=any(isinstance(m,ToolMessage) and m.tool_call_id=="n1" and
+                              m.status=="success" and m.content=="note-1" for m in resumed.messages)
     except CheckpointConflict as exc:
-        resumed_status = f"CheckpointConflict: {exc}"
+        resumed_status=f"CheckpointConflict: {exc}"
     items_after_replay = len(SQLiteStore(store_path).search(("u", "notes")))
     return {
         "crash_exit": child.returncode,
@@ -206,6 +239,9 @@ def run_memory_scenario(root):
         "items_after_first_attempt": items_after_first,
         "items_after_replay": items_after_replay,
         "duplicate_memory_writes": items_after_replay - items_after_first,
+        "write_attempts_after_crash":attempts_before,
+        "write_attempts_after_resume":_witness_count(witness),
+        "replayed_tool_success":successful_result,
         "resumed_status": resumed_status,
     }
 
@@ -214,6 +250,12 @@ def worker(argv):
     kind = argv[0]
     if kind == "exit":
         os._exit(int(argv[1]))
+    if kind=="checkpoint":
+        checkpoint,effects=argv[1:3]
+        runtime,_=_counter_graph(checkpoint,effects)
+        cp=runtime.saver.get("t")
+        runtime.advance("t",cp.version)
+        os._exit(CRASH_EXIT)
     if kind == "counter":
         checkpoint, effects, crash_at = argv[1], argv[2], argv[3]
         runtime, _ = _counter_graph(checkpoint, effects, crash_at)
@@ -244,20 +286,52 @@ def worker(argv):
         checkpoint, store_path = argv[1], argv[2]
         store = SQLiteStore(store_path)
 
-        @tool
-        def save_note(text: str) -> str:
-            """Save an approved note."""
-            store.put_once(("u", "notes"), "note-1", {"text": text})
-            os._exit(CRASH_EXIT)
-            return "unreachable"  # pragma: no cover
-
-        agent = create_agent(FakeChatModel([
-            AIMessage("", tool_calls=(ToolCall.create("n1", "save_note", {"text": "approved"}),)),
-            AIMessage("done")]), [save_note], checkpointer=SQLiteSaver(checkpoint))
-        agent.invoke("save", thread_id="t", user_id="u")
+        witness=Path(checkpoint).parent/"memory-attempts.log"
+        agent=create_agent(FakeChatModel([
+            AIMessage("",tool_calls=(ToolCall.create("n1","save_note",{"text":"approved"}),)),
+            AIMessage("done")]),[_memory_tool(store,witness,crash=True)],
+            checkpointer=SQLiteSaver(checkpoint),approval_tools=["save_note"])
+        paused=agent.invoke("save",thread_id="t",user_id="u")
+        agent.resume("t",user_id="u",expected_version=paused.version,run_id=paused.run_id,
+                     decisions={"n1":"approve"})
         raise SystemExit("crash boundary not reached")
     raise SystemExit(f"unknown worker {kind}")
 
+
+def violations(scenario,row):
+    errors=[]
+    def check(condition,label):
+        if not condition:
+            errors.append(label)
+    check(row.get("crash_exit")==CRASH_EXIT,"expected_crash_exit")
+    check(not row.get("worker_traceback",False),"no_worker_traceback")
+    if scenario=="memory_before_completion":
+        check(row.get("pending_after_crash")==["tools"],"pending_tool")
+        check(row.get("items_after_first_attempt")==row.get("items_after_replay")==1,"single_note")
+        check(row.get("duplicate_memory_writes")==0,"no_duplicate_note")
+        check(row.get("write_attempts_after_crash")==1 and row.get("write_attempts_after_resume")==2,"actual_replay")
+        check(row.get("replayed_tool_success") is True,"correlated_success_result")
+        check(row.get("resumed_status")=="completed","terminal_status")
+    elif scenario in ("before_model","approval_before_tool"):
+        expected=1 if scenario=="approval_before_tool" else 0
+        check(row.get("pending_after_crash")==(["tools"] if expected else ["model"]),"pending_boundary")
+        check(row.get("effect_after_crash")==0 and row.get("effect_after_resume")==expected,"effect_count")
+        check(row.get("receipt_count")==expected,"receipt_count")
+        check(row.get("resumed_status")=="completed","terminal_status")
+        check(row.get("duplicate_effects")==0,"no_duplicate_effect")
+    else:
+        expected_version=0 if scenario=="after_model_before_commit" else 1
+        check(row.get("checkpoint_version_after_crash")==expected_version,"checkpoint_version")
+        check(row.get("pending_after_crash")==(["model"] if expected_version==0 else ["apply"]),"pending_boundary")
+        check(row.get("effect_after_crash")== (7 if scenario=="effect_before_checkpoint" else 0),"pre_recovery_effect")
+        check(row.get("effect_after_resume")==row.get("final_total")==7,"final_effect")
+        check(row.get("receipt_count")==1 and row.get("duplicate_effects")==0,"idempotency_receipt")
+        check(row.get("final_version")==2,"final_version")
+        check(row.get("model_attempts_after_crash")==1,"model_completed_before_crash")
+        check(row.get("model_attempts_after_resume")== (2 if expected_version==0 else 1),"committed_step_not_replayed")
+        if scenario=="after_checkpoint_commit":
+            check(row.get("resume_replayed_a_committed_step") is False,"committed_barrier_not_replayed")
+    return errors
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
@@ -270,6 +344,8 @@ def main(argv=None) -> int:
         return 0
 
     wanted = {s.strip() for s in args.only.split(",") if s.strip()}
+    if wanted-set(SCENARIOS):
+        parser.error("unknown crash scenario")
     rows = []
     started = time.perf_counter()
     for scenario in SCENARIOS:
@@ -286,7 +362,8 @@ def main(argv=None) -> int:
                 result = run_checkpoint_scenario(root)
             else:
                 result = run_memory_scenario(root)
-        row = {"scenario": scenario, **result}
+        errors=violations(scenario,result)
+        row = {"scenario": scenario, **result,"violations":errors,"passed":not errors}
         rows.append(row)
         print(json.dumps(row), flush=True)
 
@@ -301,7 +378,7 @@ def main(argv=None) -> int:
             handle.write(json.dumps(row) + "\n")
     print(json.dumps({"scenarios": len(rows), "elapsed_ms": int((time.perf_counter()-started)*1000),
                       "artifact": str(out)}, indent=2))
-    return 0
+    return int(not rows or any(not row["passed"] for row in rows))
 
 
 if __name__ == "__main__":

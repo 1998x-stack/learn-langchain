@@ -109,3 +109,13 @@ class LifecycleTests(unittest.TestCase):
             self.assertEqual(aborted.status,"aborted")
             self.assertEqual(agent.inspect("t").status,RunStatus.ABORTED)
             self.assertEqual(len(agent.store.search(("demo","research_notes"))),1)
+
+    def test_crash_matrix_gate_rejects_misleading_evidence(self):
+        from scripts.run_failure_injection import violations
+        fake={"crash_exit":71,"pending_after_crash":["tools"],"items_after_first_attempt":1,
+              "items_after_replay":1,"duplicate_memory_writes":0,"resumed_status":"completed"}
+        errors=violations("memory_before_completion",fake)
+        self.assertIn("actual_replay",errors)
+        self.assertIn("correlated_success_result",errors)
+        fake.update(write_attempts_after_crash=1,write_attempts_after_resume=2,replayed_tool_success=True)
+        self.assertEqual(violations("memory_before_completion",fake),[])

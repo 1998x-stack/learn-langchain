@@ -36,3 +36,7 @@ ResearchAgent final_validator checks prospective result inside the finish node b
 ## Compatibility and verification
 
 Public resume of FAILED runs now requires retry_event_id (intentional safety change); interrupted and crash recovery without a recorded failure retain prior paths. Direct DurableGraph.resume on configured interrupt nodes returns the paused checkpoint. Old frame formats and phase branches remain. Tests cover reopen, two failed attempts at same version, stale retry ID, approval preflight, old DB migration, invalid report + committed note, cumulative subprocess crash matrix. All fixture evidence is local/offline.
+
+## Crash matrix evidence correction
+
+Previous crash runner returned exit 0 regardless of results and the memory replay reconstructed an agent with no original tool. It now fails CI on violated invariants, records an fsynced local fixture-model completion witness, kills the actual child immediately after its committed barrier, snapshots effects before recovery, and reopens the exact approved memory tool. Two actual write attempts must produce one stored item and a successful correlated ToolMessage. A prior committed barrier must not repeat its model witness. These are controlled subprocess experiments, not arbitrary exactly-once claims.

@@ -190,6 +190,10 @@ def main(argv=None):
                 report["deterministic_local"][name]=check()
             except Exception as exc:
                 report["deterministic_local"][name]={"error":type(exc).__name__}
+    local=report.get("deterministic_local",{})
+    if "graph_mini" in local and "graph_official" in local:
+        if any(local[k].get("final_total")!=29 or local[k].get("node_tasks")!=4 for k in ("graph_mini","graph_official")):
+            local["graph_contract"]={"error":"GraphParityInvariant"}
     write_json(out.with_suffix(".report.json"),report)
     print(json.dumps({k:report[k] for k in ("mode","summary","paired","transport_requests_used")},indent=2))
     print(f"rows: {out}")
