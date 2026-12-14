@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evaluated run record",
+  "type": "object",
+  "required": ["task_id", "framework", "repetition", "status"],
+  "properties": {
+    "task_id": {"type": "string"},
+    "category": {"type": "string"},
+    "framework": {"enum": ["mini", "official"]},
+    "repetition": {"type": "integer", "minimum": 0},
+    "status": {"enum": ["passed", "failed", "error", "skipped"]},
+    "mode": {"enum": ["fixture", "replay", "live", "deterministic"]},
+    "model_calls": {"type": ["integer", "null"], "minimum": 0},
+    "tool_requests": {"type": "array", "items": {"type": "string"}},
+    "tool_executions": {"type": ["integer", "null"], "minimum": 0},
+    "input_tokens": {"type": ["integer", "null"], "minimum": 0},
+    "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+    "usage_known_model_calls": {"type": ["integer", "null"], "minimum": 0},
+    "model_latency_ms": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+    "latency_ms": {"type": ["integer", "null"]},
+    "retry_count": {"type": ["integer", "null"], "minimum": 0},
+    "error_category": {"type": ["string", "null"]},
+    "provider_status": {"type": ["integer", "null"]}
+  },
+  "additionalProperties": true
+}

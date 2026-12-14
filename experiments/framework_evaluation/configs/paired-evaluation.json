@@ -1,0 +1,29 @@
+{
+  "mode": "live",
+  "runner": "scripts/run_framework_evaluation.py --live",
+  "dataset": "datasets/framework_evaluation/tasks.json",
+  "frameworks": ["mini", "official"],
+  "repetitions": 1,
+  "model_call_budget": 120,
+  "provider": "iagent",
+  "endpoint": "https://iagent.iauto.com/v1",
+  "model": "iagent/standard",
+  "controlled": [
+    "same provider, endpoint, model and timeout",
+    "identical HTTP payload shape via one shared wire serializer",
+    "identical system prompts from one table",
+    "identical tool names, descriptions and scalar arguments",
+    "maximum_steps bounds model turns on both sides"
+  ],
+  "uncontrolled": [
+    "provider routing and server-side latency",
+    "non-deterministic sampling (no temperature/seed exposed on the mini side)",
+    "official tool schemas are derived from pydantic signatures"
+  ],
+  "budget_history": {
+    "first_pass": {"repetitions": 2, "model_calls": 65, "status": "superseded",
+                   "reason": "tool naming and step/tool bound were not matched"},
+    "authoritative": {"repetitions": 1, "model_calls": 33,
+                      "reason": "single repetition to stay inside the 200-request audit budget"}
+  }
+}

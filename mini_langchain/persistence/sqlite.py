@@ -151,3 +151,22 @@ class DurableGraph:
         while cp.frame.pending:
             cp,_=self.advance(thread_id,cp.version,config)
         return cp
+
+    def replace_frame(self,thread_id,expected_version,frame):
+        """Commit a caller-repaired frame without executing any pending task.
+
+        Used for an explicit abort: the frame must have no pending tasks, so no
+        node runs and no external effect can happen during the repair. Anything
+        already committed by earlier supersteps stays committed.
+        """
+        require_text(thread_id,"thread_id")
+        if frame.pending:
+            raise CheckpointConflict("replacement frame must not contain pending tasks")
+        with transaction(self.saver.path) as db:
+            current=self.saver._latest(db,thread_id)
+            if current is None or current.version!=expected_version:
+                raise CheckpointConflict("missing or stale checkpoint")
+            self._check_revision(current)
+            cp=Checkpoint(thread_id,current.version+1,current.run_id,self.graph_revision,frame)
+            self.saver._insert(db,cp)
+            return cp

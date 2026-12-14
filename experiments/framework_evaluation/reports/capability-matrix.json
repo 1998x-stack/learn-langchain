@@ -1,0 +1,232 @@
+{
+  "generated_at": "2026-12-14T10:17:03Z",
+  "provider": "iagent",
+  "base_url": "https://iagent.iauto.com/v1",
+  "model": "iagent/standard",
+  "http_requests": 14,
+  "credentials_logged": false,
+  "capabilities": {
+    "basic_completion": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "status": 200
+      }
+    },
+    "finish_reason": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "value": "stop"
+      }
+    },
+    "usage_reporting": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "keys": [
+          "completion_tokens",
+          "completion_tokens_details",
+          "prompt_tokens",
+          "total_tokens"
+        ]
+      }
+    },
+    "gateway_model_routing": {
+      "verdict": "DOCUMENTED_DIFFERENCE",
+      "evidence": {
+        "requested": "iagent/standard",
+        "served": "DeepSeek-V4-Flash"
+      }
+    },
+    "system_message": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "status": 200
+      }
+    },
+    "multi_turn": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "status": 200
+      }
+    },
+    "tool_call_single": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "calls": 1,
+        "finish_reason": "tool_calls"
+      }
+    },
+    "tool_result_continuation": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "status": 200
+      }
+    },
+    "tool_calls_multiple": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "calls": 2,
+        "names": [
+          "add",
+          "mul"
+        ]
+      }
+    },
+    "streaming_sse": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "data_chunks": 15,
+        "done_sentinel": true,
+        "usage_in_stream": false
+      }
+    },
+    "json_object_mode": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "status": 200
+      }
+    },
+    "native_json_schema": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "status": 200
+      }
+    },
+    "temperature": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "status": 200
+      }
+    },
+    "seed": {
+      "verdict": "PARTIALLY_SUPPORTED",
+      "evidence": {
+        "identical_outputs": false
+      }
+    },
+    "error_shape": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "status": 400,
+        "structured": true
+      }
+    },
+    "reasoning_fields": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "fields": [
+          "audio",
+          "function_call",
+          "reasoning",
+          "refusal"
+        ]
+      }
+    },
+    "embeddings_endpoint": {
+      "verdict": "SUPPORTED",
+      "evidence": {
+        "dimensions": 1024,
+        "status": 200
+      }
+    }
+  },
+  "timeline": [
+    {
+      "probe": "basic_completion",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 225,
+      "detail": "'PONG'"
+    },
+    {
+      "probe": "system_message",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 188,
+      "detail": "'ALPHA'"
+    },
+    {
+      "probe": "multi_turn",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 313,
+      "detail": "'LEMON'"
+    },
+    {
+      "probe": "tool_call_single",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 359,
+      "detail": "calls=1"
+    },
+    {
+      "probe": "tool_result_continuation",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 145,
+      "detail": "'5'"
+    },
+    {
+      "probe": "tool_calls_multiple",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 1130,
+      "detail": "names=['add', 'mul']"
+    },
+    {
+      "probe": "streaming_sse",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 455,
+      "detail": "data_chunks=15 done=True usage=False"
+    },
+    {
+      "probe": "json_object_mode",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 286,
+      "detail": "'{\"ok\": true}'"
+    },
+    {
+      "probe": "native_json_schema",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 362,
+      "detail": "'{ \"total\": 5 }'"
+    },
+    {
+      "probe": "temperature",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 234,
+      "detail": "status=200"
+    },
+    {
+      "probe": "seed",
+      "verdict": "PARTIALLY_SUPPORTED",
+      "status": 200,
+      "latency_ms": 308,
+      "detail": "identical=False"
+    },
+    {
+      "probe": "error_shape",
+      "verdict": "SUPPORTED",
+      "status": 400,
+      "latency_ms": 72,
+      "detail": "structured=True status=400"
+    },
+    {
+      "probe": "reasoning_fields",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 284,
+      "detail": "fields=['audio', 'function_call', 'reasoning', 'refusal']"
+    },
+    {
+      "probe": "embeddings_endpoint",
+      "verdict": "SUPPORTED",
+      "status": 200,
+      "latency_ms": 69,
+      "detail": "dims=1024"
+    }
+  ]
+}

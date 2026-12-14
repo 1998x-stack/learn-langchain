@@ -21,3 +21,10 @@ traces/
 local-traces/
 private-research-db/
 integrated-traces/
+
+# Local verification environments and raw experiment output.
+.venv*/
+artifacts/
+experiments/framework_evaluation/results/
+ci-artifacts/
+experiments/framework_evaluation/reports/release-gate.json

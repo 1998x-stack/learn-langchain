@@ -24,3 +24,21 @@ Each phase is a cumulative branch. Main advances only after verification. Status
 ## Current implementation
 
 Phases 01–08 implemented (CI is verification evidence). All 24 sessions are present. See docs/final-engineering-audit.md for limitations and release gate. Phase 04 uses a lexical hashing baseline instead of a neural embedding provider to keep offline reproduction dependency-free.
+
+## Engineering audit (2026-12-14)
+
+Baseline `40a937a`. Branch `audit/live-experiment-framework-evaluation`.
+
+| Outcome | Detail |
+|---|---|
+| Verdict | PASS WITH DOCUMENTED NON-BLOCKING LIMITATIONS |
+| Offline surface | 24/24 lessons, 114 tests (94 executed), 23/23 official demos, 5 benchmarks |
+| Crash injection | 7 real `os._exit` boundaries, 0 duplicate effects, 0 unapproved effects |
+| Live provider | 17 capabilities verified, 16-item smoke suite, 8-task paired evaluation |
+| Fixed defects | 3 × P1, 3 × P2 (see `docs/audit/issues.json`) |
+| Open items | 1 × P3 encapsulation, 1 unreproduced intermittent live failure |
+
+Entry points: `scripts/run_all_tests.py`, `scripts/run_all_examples.py`,
+`scripts/run_failure_injection.py`, `scripts/discover_provider_capabilities.py`,
+`scripts/run_live_smoke.py`, `scripts/run_framework_evaluation.py`,
+`scripts/verify_release.py`. Evidence index: `docs/audit/README.md`.

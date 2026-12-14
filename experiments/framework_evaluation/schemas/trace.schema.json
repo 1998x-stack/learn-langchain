@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Metadata-only trace span",
+  "type": "object",
+  "required": ["trace_id", "mode", "span_id", "parent_id", "kind", "start_ns", "duration_ns", "status"],
+  "properties": {
+    "trace_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "mode": {"enum": ["fixture", "live", "replay"]},
+    "span_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "parent_id": {"type": ["string", "null"]},
+    "kind": {"enum": ["agent", "model", "tool", "retrieval", "transport_attempt", "report"]},
+    "start_ns": {"type": "integer", "minimum": 0},
+    "duration_ns": {"type": "integer", "minimum": 0},
+    "status": {"enum": ["ok", "error"]},
+    "input_tokens": {"type": ["integer", "null"], "minimum": 0},
+    "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+    "outcome": {"type": ["string", "null"]}
+  },
+  "additionalProperties": false,
+  "description": "Contains no prompt, completion, document text or identifier beyond the fixed span kinds."
+}

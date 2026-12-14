@@ -17,31 +17,15 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python scripts/verify_curriculum.py
       - run: python -m unittest discover -s tests -v
-      - run: |
-          python -m s01_raw_llm.code
-          python -m s02_messages.code
-          python -m s03_chat_model.code
-          python -m s04_runnable.code
-          python -m s05_sequence.code
-          python -m s06_parallel.code
-          python -m s07_execution.code
-          python -m s08_tools.code
-          python -m s09_agent_loop.code
-          python -m s10_documents.code
-          python -m s11_vectorstore.code
-          python -m s12_retrieval.code
-          python -m s13_state_graph.code
-          python -m s14_reducers.code
-          python -m s15_routing.code
-          python -m s16_pregel.code
-          python -m s17_checkpoint.code
-          python -m s18_short_memory.code
-          python -m s19_long_memory.code
-          python -m s20_agent_factory.code
-          python -m s21_middleware.code
-          python -m s22_interrupt.code
-          python -m s23_observability.code
-          python -m s24_integrated.code
+      - name: Curriculum examples (real subprocesses)
+        run: python scripts/run_all_examples.py --offline --output-dir ci-artifacts
+      - name: Failure injection (real process crashes)
+        run: python scripts/run_failure_injection.py --out ci-artifacts/failure-injection.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-evidence-${{ matrix.python }}
+          path: ci-artifacts/
       - name: Integrated evaluation
         run: |
           set -o pipefail
@@ -93,30 +77,10 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -c constraints/parity-py312-linux.txt -e '.[parity]'
       - run: python -m unittest discover -s tests/parity -v
-      - run: |
-          python -m s02_messages.official
-          python -m s03_chat_model.official
-          python -m s04_runnable.official
-          python -m s05_sequence.official
-          python -m s06_parallel.official
-          python -m s07_execution.official
-          python -m s08_tools.official
-          python -m s09_agent_loop.official
-          python -m s10_documents.official
-          python -m s11_vectorstore.official
-          python -m s12_retrieval.official
-          python -m s13_state_graph.official
-          python -m s14_reducers.official
-          python -m s15_routing.official
-          python -m s16_pregel.official
-          python -m s17_checkpoint.official
-          python -m s18_short_memory.official
-          python -m s19_long_memory.official
-          python -m s20_agent_factory.official
-          python -m s21_middleware.official
-          python -m s22_interrupt.official
-          python -m s23_observability.official
-          python -m s24_integrated.official
+      - name: Official demos (real subprocesses)
+        run: python scripts/run_all_examples.py --offline --official --output-dir ci-artifacts
+      - name: Release gate (offline surface)
+        run: python scripts/verify_release.py --no-parity
       - run: python -m pip check
       - name: Resolved parity dependencies
         run: python -m pip freeze

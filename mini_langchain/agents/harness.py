@@ -291,5 +291,46 @@ class AgentHarness:
             cp,_=self._durable.advance(thread_id,cp.version,{**cfg,"_approval_decisions":deepcopy(decisions)})
         return self._drive(cp,cfg)
 
+    def abort(self,thread_id,*,user_id="local",expected_version=None,config=None):
+        """Close an unfinished run without executing any pending task.
+
+        Durable runs retry a failed superstep on resume. For a deterministic
+        failure (invalid structured output, protocol violation, exhausted
+        context budget) retrying never succeeds and the thread can never accept
+        a new turn. ``abort`` commits the run as finished so the thread stays
+        usable, and inserts correlated error tool results for any unanswered
+        tool call so the transcript stays valid. No node runs, so no new
+        external effect is produced.
+        """
+        if self._durable is None:
+            raise ApprovalError("abort requires checkpointer")
+        self._config(config)
+        cp=self.saver.get(thread_id)
+        if cp is None:
+            raise CheckpointConflict("thread not found")
+        self._durable._check_revision(cp)
+        if cp.frame.state["user_id"]!=user_id:
+            raise ApprovalError("thread owner mismatch")
+        if expected_version!=cp.version:
+            raise CheckpointConflict("stale checkpoint")
+        frame=cp.frame
+        if not frame.pending:
+            return self._result(frame,cp.version,cp.run_id)
+        state=deepcopy(frame.state)
+        messages=list(state["messages"])
+        if messages and isinstance(messages[-1],AIMessage) and messages[-1].tool_calls:
+            answered={m.tool_call_id for m in messages if isinstance(m,ToolMessage)}
+            for call in messages[-1].tool_calls:
+                if call.id not in answered:
+                    messages.append(_error(call,"run_aborted"))
+        state["messages"]=messages
+        state["review"]=[]
+        state["decisions"]={}
+        repaired=type(frame)(state,(),frame.arrivals,frame.step)
+        committed=self._durable.replace_frame(thread_id,cp.version,repaired)
+        run=self._result(committed.frame,committed.version,committed.run_id)
+        return AgentRun("aborted",run.messages,run.model_calls,run.tool_calls,
+                        run.structured_response,(),run.version,run.run_id)
+
 def create_agent(model,tools=(),**kwargs):
     return AgentHarness(model,tools,**kwargs)

@@ -15,7 +15,7 @@ def main():
     args = p.parse_args()
     if not args.live and args.question != QUESTION:
         p.error("custom questions require --live; fake responses are scripted")
-    retriever = build_store().as_retriever(k=3,min_score=0.01)
+    retriever = build_store().as_retriever(k=3,min_score=0.01,require_lexical_overlap=True)
     fixed = live_model() if args.live else FakeChatModel([ANSWER])
     agent = live_model() if args.live else FakeChatModel([
         AIMessage("",tool_calls=(ToolCall.create("search1","search_knowledge",{"query":args.question}),)),

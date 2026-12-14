@@ -1,0 +1,22 @@
+{
+  "mode": "live",
+  "runner": "scripts/run_live_smoke.py --live",
+  "provider": "iagent",
+  "endpoint": "https://iagent.iauto.com/v1",
+  "model": "iagent/standard",
+  "credential_source": "environment only (IAGENT_API_KEY, else IAUTO_API_KEY)",
+  "timeout_seconds": 180,
+  "budget": {"model_calls_expected": 29, "hard_ceiling": 200},
+  "items": [
+    "raw_http", "base_chat_model", "multi_turn", "runnable_sequence",
+    "runnable_parallel", "tool_call_single", "tool_calls_multiple", "agent_loop",
+    "fixed_rag", "agentic_rag", "graph_agent", "thread_memory",
+    "agent_harness_structured", "structured_tool_strategy",
+    "structured_provider_strategy", "integrated_research_approve"
+  ],
+  "notes": [
+    "Every item performs real inference; no fixture response is recorded as live.",
+    "A provider that does not support an item's capability must be reported, never faked.",
+    "Sampling parameters are left at provider defaults because the mini adapter exposes none."
+  ]
+}

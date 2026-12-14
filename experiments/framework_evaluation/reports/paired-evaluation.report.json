@@ -1,0 +1,107 @@
+{
+  "generated_at": "2026-12-14T10:23:47Z",
+  "commit_sha": "bf6ee6f1f7445d00bee02c65a0b9d2ed5acc1123",
+  "provider": "iagent",
+  "model": "iagent/standard",
+  "base_url": "https://iagent.iauto.com/v1",
+  "repetitions": 1,
+  "tasks": 8,
+  "model_calls_used": 33,
+  "model_call_budget": 45,
+  "uncontrolled_variables": [
+    "provider routing and server-side latency",
+    "non-deterministic sampling (no temperature/seed on either side)",
+    "official tool schemas are derived from pydantic signatures"
+  ],
+  "summary": {
+    "mini": {
+      "attempted": 8,
+      "errored": 0,
+      "success_rate": 1.0,
+      "exact_match_rate": 0.625,
+      "completion_rate": 1.0,
+      "structured_validity_rate": 1.0,
+      "citation_validity_rate": 1.0,
+      "model_calls": 16,
+      "tool_executions": 10,
+      "input_tokens": 6036,
+      "output_tokens": 872,
+      "usage_known_model_calls": 16,
+      "model_latency_ms": {
+        "n": 16,
+        "mean": 380.2,
+        "median": 336.5,
+        "min": 192,
+        "max": 638,
+        "p95": 627,
+        "p95_note": "unstable below 20 samples"
+      }
+    },
+    "official": {
+      "attempted": 8,
+      "errored": 0,
+      "success_rate": 0.875,
+      "exact_match_rate": 0.5,
+      "completion_rate": 1.0,
+      "structured_validity_rate": 1.0,
+      "citation_validity_rate": 0.5,
+      "model_calls": 17,
+      "tool_executions": 13,
+      "input_tokens": 7311,
+      "output_tokens": 1051,
+      "usage_known_model_calls": 17,
+      "model_latency_ms": {
+        "n": 17,
+        "mean": 430.8,
+        "median": 466,
+        "min": 121,
+        "max": 915,
+        "p95": 649,
+        "p95_note": "unstable below 20 samples"
+      }
+    }
+  },
+  "tool_accuracy": {
+    "mini": {
+      "tasks_with_expected_tools": 5,
+      "correct_tool_selection_rate": 1.0,
+      "tool_argument_accuracy": 0.6
+    },
+    "official": {
+      "tasks_with_expected_tools": 5,
+      "correct_tool_selection_rate": 1.0,
+      "tool_argument_accuracy": 0.6
+    }
+  },
+  "deterministic_local": {
+    "graph_supersteps": {
+      "mini": {
+        "supersteps": 3,
+        "node_tasks": 4,
+        "final_total": 29
+      },
+      "official": {
+        "node_tasks": 4,
+        "final_total": 29,
+        "note": "debug stream reports per-task events; no per-barrier event is exposed"
+      }
+    },
+    "approval_boundary": {
+      "mini": {
+        "effects_before_approval": 0,
+        "effects_after_approval": 1,
+        "final_status": "completed"
+      },
+      "official": {
+        "effects_before_approval": 0,
+        "effects_after_resume": 1
+      },
+      "unapproved_effects": {
+        "mini": 0,
+        "official": 0
+      }
+    }
+  },
+  "rows": 16,
+  "artifact": "/Users/x/Desktop/codes/learn-langchain/experiments/framework_evaluation/results/paired-20261214T102333Z.jsonl"
+}

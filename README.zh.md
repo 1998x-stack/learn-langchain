@@ -60,3 +60,19 @@ python -m unittest discover -s tests -v
 - `python -m benchmarks.integrated_eval --trace-dir local-traces` 实际运行本地集成实验，默认预设模型响应，不代表在线模型效果。
 
 Linux / Python 3.12 官方对照环境：`python -m pip install -c constraints/parity-py312-linux.txt -e '.[parity]'`。约束版本来自已通过的 CI，而非跨平台哈希锁。`python scripts/verify_curriculum.py` 验证 24 章结构与自主框架依赖边界。
+
+## 已验证的真实模型接入
+
+`LLM_PROVIDER=iagent` 使用经过逐项探测（而非假设）的 OpenAI 兼容网关：普通补全、系统消息、
+多轮对话、单个/多个工具调用、工具结果续写、SSE 流式、`json_object`、严格 `json_schema`、
+结构化错误体以及 embedding 端点均可用；`seed` 仅部分确定。适配器复用现有 OpenAI 兼容实现，
+密钥读取 `IAGENT_API_KEY`，未设置时回退到 Pi Agent 的 `IAUTO_API_KEY`。详见
+[docs/audit/07-provider-capability-matrix.md](docs/audit/07-provider-capability-matrix.md)。
+
+```sh
+python scripts/discover_provider_capabilities.py
+python scripts/run_live_smoke.py --live
+python scripts/run_framework_evaluation.py --live
+```
+
+真实调用一律显式开启，CI 中永不执行，且不会把凭据写入任何产物。

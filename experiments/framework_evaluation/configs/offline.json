@@ -1,0 +1,26 @@
+{
+  "mode": "fixture",
+  "python": ["3.11", "3.12"],
+  "requires_provider_key": false,
+  "checks": [
+    "scripts/verify_curriculum.py",
+    "python -m compileall -q mini_langchain",
+    "python -m unittest discover -s tests",
+    "python scripts/run_all_examples.py --offline",
+    "python scripts/run_failure_injection.py",
+    "python -m benchmarks.retrieval_eval --gate both",
+    "python -m benchmarks.graph_eval",
+    "python -m benchmarks.persistence_eval",
+    "python -m benchmarks.harness_eval",
+    "python -m benchmarks.integrated_eval"
+  ],
+  "parity": {
+    "python": "3.12",
+    "install": "python -m pip install -c constraints/parity-py312-linux.txt -e '.[parity]'",
+    "checks": [
+      "python scripts/run_all_examples.py --offline --official",
+      "python -m unittest discover -s tests/parity",
+      "python -m pip check"
+    ]
+  }
+}
