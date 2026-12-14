@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evaluation task",
+  "type": "object",
+  "required": ["task_id", "category", "difficulty", "adapter", "user_input", "system_prompt_id",
+               "expected_behavior", "expected_tool_names", "expected_tool_arguments",
+               "expected_answer", "expected_evidence_ids", "success_criteria",
+               "maximum_steps", "applicable_frameworks", "required_capabilities"],
+  "properties": {
+    "task_id": {"type": "string", "pattern": "^t[0-9]{2}_[a-z0-9_]+$"},
+    "category": {"type": "string"},
+    "difficulty": {"enum": ["easy", "medium", "hard"]},
+    "adapter": {"enum": ["direct", "structured", "agent", "rag", "memory"]},
+    "user_input": {"type": "string"},
+    "system_prompt_id": {"type": "string"},
+    "expected_behavior": {"enum": ["answer", "abstain"]},
+    "expected_tool_names": {"type": "array", "items": {"type": "string"}},
+    "expected_tool_arguments": {"type": "object"},
+    "expected_answer": {"type": "string"},
+    "expected_evidence_ids": {"type": "array", "items": {"type": "string"}},
+    "success_criteria": {"type": "string"},
+    "maximum_steps": {"type": "integer", "minimum": 1},
+    "applicable_frameworks": {"type": "array", "items": {"enum": ["mini", "official"]}},
+    "required_capabilities": {"type": "array", "items": {"type": "string"}},
+    "thread_id": {"type": "string"},
+    "turn_one": {"type": "string"}
+  },
+  "additionalProperties": false
+}

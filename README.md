@@ -2,7 +2,7 @@
 
 One mechanism at a time. Learn the framework by implementing its contracts, not by memorizing its APIs. Inspired by [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code).
 
-[中文](README.zh.md) · [Roadmap](ROADMAP.md) · [Source baseline](docs/upstream_analysis/baseline.md) · [Contributor rules](AGENTS.md)
+[中文](README.zh.md) · [Roadmap](ROADMAP.md) · [Source baseline](docs/upstream_analysis/baseline.md) · [Contributor rules](AGENTS.md) · [Engineering audit](docs/audit/README.md)
 
 ## Start here
 
@@ -24,6 +24,15 @@ cp .env.example .env
 set -a; . ./.env; set +a
 python -m s01_raw_llm.code --live
 python -m s03_chat_model.code --live
+```
+
+Verified entry points (offline, no key, deterministic):
+
+```sh
+python scripts/run_all_tests.py            # curriculum gate + compile + unit tests
+python scripts/run_all_examples.py --offline            # all 24 lessons, real subprocesses
+python scripts/run_failure_injection.py                 # 7 real process-crash boundaries
+python scripts/verify_release.py                        # full offline release gate
 ```
 
 Optional upstream comparison:
@@ -171,6 +180,37 @@ python -m benchmarks.integrated_eval --trace-dir local-traces
 ```
 
 Optional real model: export a configured key and run `python -m s24_integrated.code --live --db-dir private-research-db`; use `--resume` for an interrupted run. Approvals are interactive; never commit private DB or trace files. [Final audit](docs/final-engineering-audit.md) · [Acceptance](docs/architecture/phase-08.md) · [Source mapping](docs/upstream_analysis/phase-08.md). v1.0 denotes completed teaching curriculum, not production readiness.
+
+## Verified live provider
+
+`LLM_PROVIDER=iagent` selects an OpenAI-compatible gateway whose capabilities were probed,
+not assumed: chat completions, system and multi-turn messages, single/multiple function calls,
+tool-result continuation, SSE streaming, `json_object`, strict `json_schema`, structured error
+bodies and an embeddings endpoint. `seed` is only partially deterministic. The adapter reuses
+the existing OpenAI-compatible implementation and resolves the key from `IAGENT_API_KEY`, or
+from the Pi Agent variable `IAUTO_API_KEY` when that is unset. See
+[the capability matrix](docs/audit/07-provider-capability-matrix.md).
+
+```sh
+export LLM_PROVIDER=iagent IAGENT_BASE_URL=https://iagent.iauto.com/v1 IAGENT_MODEL=iagent/standard
+python scripts/discover_provider_capabilities.py
+python scripts/run_live_smoke.py --live
+python scripts/run_framework_evaluation.py --live
+```
+
+Live runners are opt-in, never run in CI, and never write credentials to artifacts.
+
+## Retrieval abstention
+
+Cosine similarity over hashed bag-of-words is not proof that a query and a chunk share a word:
+distinct tokens collide in the same hashed dimension. `VectorStoreRetriever` therefore offers
+an opt-in exact lexical-overlap gate. Measured across all nine chunking × k configurations it
+changes `negative_empty_rate` from `0.0` to `1.0` with **identical recall and MRR**. See
+[the retrieval evaluation](docs/audit/10-retrieval-evaluation.md).
+
+```sh
+python -m benchmarks.retrieval_eval --gate both
+```
 
 ### Reproducible parity environment (Linux / Python 3.12)
 

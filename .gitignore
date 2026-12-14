@@ -26,3 +26,5 @@ integrated-traces/
 .venv*/
 artifacts/
 experiments/framework_evaluation/results/
+ci-artifacts/
+experiments/framework_evaluation/reports/release-gate.json
