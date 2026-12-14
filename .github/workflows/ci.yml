@@ -36,6 +36,17 @@ jobs:
           python -m s17_checkpoint.code
           python -m s18_short_memory.code
           python -m s19_long_memory.code
+          python -m s20_agent_factory.code
+          python -m s21_middleware.code
+          python -m s22_interrupt.code
+      - name: Harness approval evaluation
+        run: |
+          set -o pipefail
+          python -m benchmarks.harness_eval | tee harness-eval.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: harness-eval-${{ matrix.python }}
+          path: harness-eval.jsonl
       - name: Persistence crash evaluation
         run: |
           set -o pipefail
@@ -88,3 +99,6 @@ jobs:
           python -m s17_checkpoint.official
           python -m s18_short_memory.official
           python -m s19_long_memory.official
+          python -m s20_agent_factory.official
+          python -m s21_middleware.official
+          python -m s22_interrupt.official

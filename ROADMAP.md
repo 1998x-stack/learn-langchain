@@ -23,4 +23,4 @@ Each phase is a cumulative branch. Main advances only after verification. Status
 
 ## Current implementation
 
-Phases 01–06 implemented (CI is verification evidence). Phase 07 introduces agent factory, middleware and interrupts. Phase 04 uses a lexical hashing baseline instead of a neural embedding provider to keep offline reproduction dependency-free.
+Phases 01–07 implemented (CI is verification evidence). Phase 08 introduces observability and integrated research agent. Phase 04 uses a lexical hashing baseline instead of a neural embedding provider to keep offline reproduction dependency-free.

@@ -44,7 +44,7 @@ python -m unittest discover -s tests/parity -v
 | 04 Retrieval & RAG | [S10](s10_documents/) · [S11](s11_vectorstore/) · [S12](s12_retrieval/) | Implemented; see CI for verification |
 | 05 Graph Runtime | [S13](s13_state_graph/) · [S14](s14_reducers/) · [S15](s15_routing/) · [S16](s16_pregel/) | Implemented; see CI for verification |
 | 06 Persistence & Memory | [S17](s17_checkpoint/) · [S18](s18_short_memory/) · [S19](s19_long_memory/) | Implemented; see CI for verification |
-| 07 Agent Harness | S20–S22 | Planned |
+| 07 Agent Harness | [S20](s20_agent_factory/) · [S21](s21_middleware/) · [S22](s22_interrupt/) | Implemented; see CI for verification |
 | 08 Production Integration | S23–S24 | Planned |
 
 Each lesson has narrative, runnable code, upstream comparison (where applicable) and tests. The accumulated package lives in mini_langchain/. Lessons deliberately omit production features; they are not drop-in replacements. No live benchmark results are claimed.
@@ -133,3 +133,19 @@ flowchart LR
 ```
 
 Run `python -m s17_checkpoint.code` for the actual crash/replay demo, `python -m s18_short_memory.code` for thread history, `python -m s19_long_memory.code` for shared memory, and `python -m benchmarks.persistence_eval` for three crash trials. Store and checkpoint DBs are separate. [Acceptance](docs/architecture/phase-06.md) · [Source mapping](docs/upstream_analysis/phase-06.md).
+
+## Phase 7 architecture
+
+```mermaid
+flowchart TD
+ A[create_agent] --> B[begin]
+ B --> M[model + middleware]
+ M --> R{review required?}
+ R -->|yes| H[Committed approval barrier]
+ H --> T[tools + middleware]
+ R -->|no, tool calls| T
+ T --> M
+ R -->|final| F[finish + structured response]
+```
+
+Run `python -m s20_agent_factory.code`, `python -m s21_middleware.code`, `python -m s22_interrupt.code` and `python -m benchmarks.harness_eval`. [Acceptance](docs/architecture/phase-07.md) · [Source mapping](docs/upstream_analysis/phase-07.md).
