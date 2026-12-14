@@ -7,7 +7,12 @@
 | Baseline commit | `40a937a2e5d0694a166ca3f43e55a1c6aee784cb` |
 | Working branch | `audit/live-experiment-framework-evaluation` |
 | Audit run id | `audit-40a937a-20261214T101246Z` |
-| Phase branches | all eight preserved on `origin` |
+| Audit head commit | `56ffc716d55285e35aadef92f513985627684a23` |
+| Pull request | [#9](https://github.com/1998x-stack/learn-langchain/pull/9) — `MERGEABLE`, `CLEAN` |
+| Merge commit | `cb44566d97f40201035eb1b6e6e4c7d46154f7dd` (normal merge commit, no force push) |
+| PR CI | run `49265560482` — `offline (3.11)`, `offline (3.12)`, `parity` all **success** |
+| Merge CI on `main` | run `49265869736` — **success** |
+| Phase branches | all eight preserved on `origin` after the merge |
 | Merge policy | normal merge commit, no force push, no branch deletion |
 
 ## B. Functional gates
@@ -71,7 +76,20 @@
 10. **No authenticated tenancy.** `user_id` is a trusted caller claim.
 11. **No license chosen.** Repository owner must select one before redistribution.
 
-## F. Final verdict
+## F. Merge evidence
+
+| Check before merge | Result |
+|---|---|
+| `origin/main` had not moved since the baseline | `40a937a` at merge time |
+| PR mergeability | `MERGEABLE` / `CLEAN`, no conflicts |
+| Required CI on the PR head | all three jobs success |
+| P0 / P1 open at merge time | 0 / 0 |
+| Credential scan of the PR diff | no match for `sk-…`, `ghp_…`, `AKIA…`, PEM keys or inline key assignments |
+| Files changed | 85 files, +6 817 / −85 |
+| Post-merge `origin/main` | `cb44566`, CI run `49265869736` success |
+| Phase branches after merge | `phase-01` … `phase-08` all still present |
+
+## G. Final verdict
 
 **PASS WITH DOCUMENTED NON-BLOCKING LIMITATIONS**
 
