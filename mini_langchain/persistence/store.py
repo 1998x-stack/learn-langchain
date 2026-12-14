@@ -73,6 +73,24 @@ class SQLiteStore:
                 (ns,key,payload,version))
         return Item(namespace,key,json.loads(payload),version)
 
+    def put_once(self,namespace,key,value):
+        """Atomic immutable insert-or-reuse, for explicitly approved notes.
+        A different value or tombstone under the same key fails closed.
+        """
+        namespace=namespace_parts(namespace)
+        ns=ns_key(namespace)
+        require_text(key,"key")
+        payload=_json_value(value)
+        with transaction(self.path) as db:
+            row=db.execute("SELECT * FROM memory_items WHERE namespace=? AND key=?",(ns,key)).fetchone()
+            if row is not None:
+                if row["deleted"] or row["value"]!=payload:
+                    raise CheckpointConflict("immutable memory key conflict")
+                return self._item(row)
+            db.execute("INSERT INTO memory_items(namespace,key,value,version,deleted) VALUES(?,?,?,?,0)",
+                       (ns,key,payload,1))
+        return Item(namespace,key,json.loads(payload),1)
+
     def delete(self,namespace,key,*,expected_version=None):
         ns=ns_key(namespace_parts(namespace))
         require_text(key,"key")

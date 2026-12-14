@@ -17,3 +17,7 @@ traces/
 *.db
 *.db-*
 *-eval.jsonl
+
+local-traces/
+private-research-db/
+integrated-traces/

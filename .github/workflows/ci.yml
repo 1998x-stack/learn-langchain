@@ -39,6 +39,18 @@ jobs:
           python -m s20_agent_factory.code
           python -m s21_middleware.code
           python -m s22_interrupt.code
+          python -m s23_observability.code
+          python -m s24_integrated.code
+      - name: Integrated evaluation
+        run: |
+          set -o pipefail
+          python -m benchmarks.integrated_eval --trace-dir integrated-traces | tee integrated-eval.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integrated-eval-${{ matrix.python }}
+          path: |
+            integrated-eval.jsonl
+            integrated-traces/
       - name: Harness approval evaluation
         run: |
           set -o pipefail
@@ -102,3 +114,7 @@ jobs:
           python -m s20_agent_factory.official
           python -m s21_middleware.official
           python -m s22_interrupt.official
+          python -m s23_observability.official
+          python -m s24_integrated.official
+      - name: Resolved parity dependencies
+        run: python -m pip freeze
