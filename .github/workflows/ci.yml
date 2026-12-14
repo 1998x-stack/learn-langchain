@@ -29,6 +29,18 @@ jobs:
           python -m s10_documents.code
           python -m s11_vectorstore.code
           python -m s12_retrieval.code
+          python -m s13_state_graph.code
+          python -m s14_reducers.code
+          python -m s15_routing.code
+          python -m s16_pregel.code
+      - name: Graph superstep evaluation
+        run: |
+          set -o pipefail
+          python -m benchmarks.graph_eval | tee graph-eval.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graph-eval-${{ matrix.python }}
+          path: graph-eval.jsonl
       - name: Retrieval evaluation
         run: |
           set -o pipefail
@@ -58,3 +70,7 @@ jobs:
           python -m s10_documents.official
           python -m s11_vectorstore.official
           python -m s12_retrieval.official
+          python -m s13_state_graph.official
+          python -m s14_reducers.official
+          python -m s15_routing.official
+          python -m s16_pregel.official

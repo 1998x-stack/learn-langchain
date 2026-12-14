@@ -42,7 +42,7 @@ python -m unittest discover -s tests/parity -v
 | 02 Runnable & LCEL | [S04](s04_runnable/) · [S05](s05_sequence/) · [S06](s06_parallel/) · [S07](s07_execution/) | Implemented; see CI for verification |
 | 03 Tools & Agent Loop | [S08](s08_tools/) · [S09](s09_agent_loop/) | Implemented; see CI for verification |
 | 04 Retrieval & RAG | [S10](s10_documents/) · [S11](s11_vectorstore/) · [S12](s12_retrieval/) | Implemented; see CI for verification |
-| 05 Graph Runtime | S13–S16 | Planned |
+| 05 Graph Runtime | [S13](s13_state_graph/) · [S14](s14_reducers/) · [S15](s15_routing/) · [S16](s16_pregel/) | Implemented; see CI for verification |
 | 06 Persistence & Memory | S17–S19 | Planned |
 | 07 Agent Harness | S20–S22 | Planned |
 | 08 Production Integration | S23–S24 | Planned |
@@ -105,3 +105,17 @@ flowchart LR
 ```
 
 Run `python -m s12_retrieval.code` and `python -m benchmarks.retrieval_eval`. Local lexical hashing is not neural embeddings. Default model answers are scripted; retrieval metrics are computed from actual rankings. [Acceptance](docs/architecture/phase-04.md) · [Source mapping](docs/upstream_analysis/phase-04.md).
+
+## Phase 5 architecture
+
+```mermaid
+flowchart LR
+  B[StateGraph builder] --> C[Compile]
+  C --> P[Plan tasks]
+  P --> X[Execute on snapshot]
+  X --> U[Merge writes at barrier]
+  U --> P
+  U --> F[Final state]
+```
+
+Run `python -m s16_pregel.code` and `python -m benchmarks.graph_eval` for actual committed superstep traces. S15 shows GraphAgent reusing Phase 3 tools. [Acceptance](docs/architecture/phase-05.md) · [Source mapping](docs/upstream_analysis/phase-05.md).

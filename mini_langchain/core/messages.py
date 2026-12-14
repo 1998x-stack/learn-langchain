@@ -9,10 +9,13 @@ Role = Literal["system", "user", "assistant", "tool"]
 class BaseMessage:
     content: str
     role: Role = field(init=False)
+    id: str | None = field(default=None, kw_only=True)
 
     def __post_init__(self):
         if not isinstance(self.content, str):
             raise TypeError("content must be text")
+        if self.id is not None and (not isinstance(self.id, str) or not self.id):
+            raise ValueError("message id must be nonempty text")
 
 @dataclass(frozen=True)
 class SystemMessage(BaseMessage):
