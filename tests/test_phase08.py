@@ -66,8 +66,12 @@ class FinalTests(unittest.TestCase):
             agent=build(root,FakeChatModel(['{"answer":"fake [missing#0]","status":"answered"}']),TraceRecorder())
             with self.assertRaises(ReportValidationError):
                 agent.invoke("q",thread_id="t")
-            # Failed post-run report validation does not erase the completed checkpoint.
-            self.assertFalse(agent.saver.get("t").frame.pending)
+            # Invalid report cannot commit a successful terminal checkpoint.
+            snapshot=agent.inspect("t")
+            self.assertEqual(snapshot.status,"failed")
+            self.assertEqual([t.node for t in snapshot.checkpoint.frame.pending],["finish"])
+            aborted,_=agent.abort("t",expected_version=snapshot.checkpoint.version)
+            self.assertEqual(aborted.status,"aborted")
         with TemporaryDirectory() as root:
             agent=build(root,FakeChatModel(['{"answer":"INSUFFICIENT_EVIDENCE","status":"insufficient"}']),TraceRecorder())
             _,report=agent.invoke("q",thread_id="t")

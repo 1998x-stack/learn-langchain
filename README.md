@@ -222,3 +222,11 @@ python -m unittest discover -s tests/parity -v
 ```
 
 Constraints are taken from a passing CI environment; not a cross-platform hash lock.
+
+## Evaluation Engine v3 and durable lifecycle
+
+- `python scripts/run_framework_evaluation.py --fixture --frameworks mini --repetitions 1` runs the actual mini adapter with scripted wire responses, zero network calls.
+- `python scripts/run_framework_evaluation.py --fixture --repetitions 1` also runs official adapters (parity extra).
+- `python scripts/run_framework_evaluation.py --live --repetitions 2 --max-requests 120` explicitly uses the selected provider credential.
+- `python scripts/run_framework_evaluation.py --replay <rows.jsonl>` re-scores private recorded observations using the matching manifest/dataset, no model calls.
+- Failed durable steps are inspectable; retry needs the current `retry_event_id`, or explicitly abort. See [engineering design](docs/engineering/README.md).

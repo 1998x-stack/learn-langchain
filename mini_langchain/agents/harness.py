@@ -8,6 +8,7 @@ from mini_langchain.core.tools import ToolRegistry
 from mini_langchain.core.runnable import ensure_config
 from mini_langchain.graph import StateGraph,START,END
 from mini_langchain.persistence.sqlite import DurableGraph,CheckpointConflict,require_text
+from mini_langchain.persistence.lifecycle import RunStatus
 from mini_langchain.persistence.short_memory import trim_history
 from .loop import validate_history,AgentProtocolError,AgentLimitError
 from .middleware import RuntimeContext,ModelRequest,ToolRequest,wrap_chain
@@ -55,7 +56,9 @@ class AgentHarness:
     def __init__(self,model,tools=(),*,middleware=(),checkpointer=None,store=None,
                  approval_tools=(),response_format=None,system_prompt=None,
                  context_budget=None, max_steps=10,max_tool_calls=20,
-                 graph_revision="harness-v1"):
+                 graph_revision="harness-v1",final_validator=None):
+        if final_validator is not None and not callable(final_validator):
+            raise TypeError("final_validator must be callable")
         self.registry=ToolRegistry(tools)
         self.middleware=tuple(middleware)
         self.approval_tools=frozenset(approval_tools)
@@ -208,6 +211,9 @@ class AgentHarness:
                     "review":[],"decisions":{}}
 
         def finish(s):
+            if final_validator is not None:
+                final_validator(AgentRun("completed",tuple(deepcopy(s["messages"])),s["model_calls"],
+                    s["tool_calls"],deepcopy(s["structured_response"]),(),None,None))
             notify("after_agent",s)
             return {}
 
@@ -219,7 +225,8 @@ class AgentHarness:
         g.add_conditional_edges("model",route,{"finish":"finish","review":"review","tools":"tools"})
         g.add_edge("review","tools").add_edge("tools","model").add_edge("finish",END)
         self.graph=g.compile()
-        self._durable=DurableGraph(self.graph,checkpointer,graph_revision=graph_revision) if checkpointer else None
+        self._durable=DurableGraph(self.graph,checkpointer,graph_revision=graph_revision,
+                                  interrupt_nodes=("review",)) if checkpointer else None
 
     def _config(self,config):
         cfg=ensure_config(config)
@@ -252,12 +259,25 @@ class AgentHarness:
                         s["model_calls"],s["tool_calls"],s["structured_response"],
                         tuple(deepcopy(s["review"])) if frame.pending else (),version,run_id)
 
-    def _drive(self,cp,config):
+    def _drive(self,cp,config,*,retry_event_id=None):
         while cp.frame.pending:
             if any(t.node=="review" for t in cp.frame.pending):
+                if retry_event_id is not None:
+                    raise ApprovalError("retry of review requires explicit decisions")
                 return self._result(cp.frame,cp.version,cp.run_id)
-            cp,_=self._durable.advance(cp.thread_id,cp.version,config)
+            cp,_=self._durable.advance(cp.thread_id,cp.version,config,retry_event_id=retry_event_id)
+            retry_event_id=None
+        if retry_event_id is not None:
+            raise CheckpointConflict("stale retry event ID")
         return self._result(cp.frame,cp.version,cp.run_id)
+
+    def inspect(self,thread_id,*,user_id="local"):
+        if self._durable is None:
+            raise ApprovalError("inspect requires checkpointer")
+        snapshot=self._durable.inspect(thread_id)
+        if snapshot.checkpoint.frame.state["user_id"]!=user_id:
+            raise ApprovalError("thread owner mismatch")
+        return snapshot
 
     def invoke(self,input,config=None,*,thread_id=None,user_id="local",attributes=None):
         cfg=self._config(config)
@@ -274,23 +294,30 @@ class AgentHarness:
                                expected_version=None if prior is None else prior.version)
         return self._drive(cp,cfg)
 
-    def resume(self,thread_id,*,user_id="local",expected_version=None,run_id=None,decisions=None,config=None):
+    def resume(self,thread_id,*,user_id="local",expected_version=None,run_id=None,decisions=None,config=None,
+               retry_event_id=None):
         if self._durable is None:
             raise ApprovalError("resume requires checkpointer")
         cfg=self._config(config)
-        cp=self.saver.get(thread_id)
-        if cp is None:
-            raise CheckpointConflict("thread not found")
-        self._durable._check_revision(cp)
-        if cp.frame.state["user_id"]!=user_id:
-            raise ApprovalError("thread owner mismatch")
+        snapshot=self.inspect(thread_id,user_id=user_id)
+        cp=snapshot.checkpoint
+        if snapshot.status==RunStatus.FAILED and retry_event_id!=snapshot.event.event_id:
+            raise CheckpointConflict("failed step requires explicit retry event ID or abort")
+        if snapshot.status!=RunStatus.FAILED and retry_event_id is not None:
+            raise CheckpointConflict("stale retry event ID")
         if decisions is not None:
             if expected_version!=cp.version or run_id!=cp.run_id:
                 raise CheckpointConflict("stale approval")
             if tuple(t.node for t in cp.frame.pending)!=("review",):
                 raise ApprovalError("no pending review")
-            cp,_=self._durable.advance(thread_id,cp.version,{**cfg,"_approval_decisions":deepcopy(decisions)})
-        return self._drive(cp,cfg)
+            ids={c["id"] for c in cp.frame.state["review"]}
+            if not isinstance(decisions,dict) or set(decisions)!=ids or any(
+                    v not in ("approve","reject") for v in decisions.values()):
+                raise ApprovalError("exact approve/reject decision for each pending call required")
+            cp,_=self._durable.advance(thread_id,cp.version,{**cfg,"_approval_decisions":deepcopy(decisions)},
+                                       retry_event_id=retry_event_id)
+            retry_event_id=None
+        return self._drive(cp,cfg,retry_event_id=retry_event_id)
 
     def abort(self,thread_id,*,user_id="local",expected_version=None,config=None):
         """Close an unfinished run without executing any pending task.

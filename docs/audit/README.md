@@ -51,3 +51,5 @@ Fixture and live numbers are never mixed in the same table.
 ## Second-pass review
 
 [21 — Correctness and evaluation integrity](21-second-pass-correctness.md): scoring v2, durable abort, transport request budgets and pre-Top-K filtering. Historical v1 live metrics are preserved, not reinterpreted as v2.
+
+[Post-audit engineering: Evaluation Engine v3 and Durable Runtime](../engineering/README.md). New scoring and lifecycle contracts supersede relevant implementation details, not historical experimental evidence.

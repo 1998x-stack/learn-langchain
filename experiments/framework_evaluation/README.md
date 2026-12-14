@@ -18,3 +18,7 @@ Rules:
 - every committed report carries the `commit_sha` it was produced from;
 - fixture, replay, deterministic and live records are labelled in a `mode` field and are never
   aggregated into the same table.
+
+## v3
+
+See [Evaluation v3 design](../../docs/engineering/evaluation-v3.md). Historical report JSON files are v1/v2 evidence, not v3 results. Current CLI emits private rows, events, manifest and report; replay requires a v3 observation manifest. Fixture execution is offline, not a model quality benchmark.
