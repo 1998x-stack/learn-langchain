@@ -23,4 +23,4 @@ Each phase is a cumulative branch. Main advances only after verification. Status
 
 ## Current implementation
 
-Phases 01–04 implemented (CI is verification evidence). Phase 05 introduces the graph runtime. Phase 04 uses a lexical hashing baseline instead of a neural embedding provider to keep offline reproduction dependency-free.
+Phases 01–05 implemented (CI is verification evidence). Phase 06 introduces durable checkpoints and memory. Phase 04 uses a lexical hashing baseline instead of a neural embedding provider to keep offline reproduction dependency-free.

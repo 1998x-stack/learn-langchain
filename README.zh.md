@@ -2,7 +2,7 @@
 
 不是 API 使用教程，而是通过最小实现理解框架抽象。参考 learn-claude-code 的独立章节教学方式。
 
-当前阶段：Phase 04，文档切片 → 向量索引 → Fixed / Agentic RAG。后续阶段见 [ROADMAP](ROADMAP.md)。
+当前阶段：Phase 05，StateGraph → Reducer → Routing → Pregel Superstep。后续阶段见 [ROADMAP](ROADMAP.md)。
 
 ```sh
 python -m s01_raw_llm.code
@@ -34,3 +34,10 @@ python -m unittest discover -s tests -v
 - [S12 Retrieval](s12_retrieval/README.zh.md)
 - [Phase 4 验收](docs/architecture/phase-04.md)
 - 运行 `python -m benchmarks.retrieval_eval` 获取真实检索排名指标（小型词法基线，不代表语义检索效果）。
+
+- [S13 StateGraph](s13_state_graph/README.zh.md)
+- [S14 Reducers](s14_reducers/README.zh.md)
+- [S15 Routing](s15_routing/README.zh.md)
+- [S16 Pregel](s16_pregel/README.zh.md)
+- [Phase 5 验收](docs/architecture/phase-05.md)
+- `python -m benchmarks.graph_eval` 输出真实的本地超步轨迹。

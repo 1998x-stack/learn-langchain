@@ -15,6 +15,8 @@ class RunnableConfig(TypedDict, total=False):
     metadata: dict[str, Any]
     configurable: dict[str, Any]
     max_concurrency: int | None
+    recursion_limit: int
+    max_graph_tasks: int
 
 def ensure_config(config=None) -> RunnableConfig:
     result = dict(config or {})
