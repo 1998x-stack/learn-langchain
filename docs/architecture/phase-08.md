@@ -9,3 +9,7 @@
 
 ## Verify
 python -m unittest discover -s tests -v; python -m unittest discover -s tests/parity -v; python -m benchmarks.integrated_eval --trace-dir local-traces. CI runs cumulative demos and all four earlier benchmarks. Trace artifacts contain only fixture metadata.
+
+## Durable lifecycle update
+
+Report validation now executes inside the finish node before terminal checkpoint commit. Invalid reports leave a failed, inspectable run. Already approved note writes remain committed in the separate store; abort does not roll them back. See [durable runtime design](../engineering/durable-runtime.md).

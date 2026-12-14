@@ -22,8 +22,10 @@ class ResearchReport:
     citations:tuple
 
 def current_turn(messages):
-    index=max(i for i,m in enumerate(messages) if isinstance(m,HumanMessage))
-    return messages[index:]
+    indices=[i for i,m in enumerate(messages) if isinstance(m,HumanMessage)]
+    if not indices:
+        raise ReportValidationError("missing user turn")
+    return messages[indices[-1]:]
 
 def report_from_run(run):
     if run.status!="completed":
@@ -97,6 +99,8 @@ class ResearchAgent:
             unique={}
             for key in ("primary","alternate"):
                 for record in results[key]:
+                    if record["id"] in unique and unique[record["id"]]!=record:
+                        raise ReportValidationError("conflicting evidence ID")
                     unique.setdefault(record["id"],record)
             return list(unique.values())
 
@@ -109,7 +113,12 @@ class ResearchAgent:
             item=store.put_once((user_id,"research_notes"),key,{"text":text})
             return item.key
 
+        def validate_final(run):
+            with recorder.span("report",parent_id=parent_id):
+                report_from_run(run)
+
         return create_agent(self.model,[search_sources,save_research_note],
+            final_validator=validate_final,
             middleware=[TraceMiddleware(recorder,parent_id=parent_id),PreferenceContext()],
             checkpointer=self.saver,store=self.store,approval_tools=["save_research_note"],
             response_format=JsonStrategy({"answer":str,"status":str}),
@@ -125,14 +134,18 @@ class ResearchAgent:
             harness=self._build(root.id)
             result=getattr(harness,method)(*args,user_id=self.user_id,**kwargs)
             root.outcome=result.status
-            if result.status=="interrupted":
+            if result.status!="completed":
                 return result,None
-            with self.recorder.span("report"):
-                report=report_from_run(result)
-            return result,report
+            return result,report_from_run(result)
 
     def invoke(self,question,*,thread_id):
         return self._call("invoke",question,thread_id=thread_id)
 
     def resume(self,thread_id,**kwargs):
         return self._call("resume",thread_id,**kwargs)
+
+    def inspect(self,thread_id):
+        return self._build(None).inspect(thread_id,user_id=self.user_id)
+
+    def abort(self,thread_id,**kwargs):
+        return self._call("abort",thread_id,**kwargs)
