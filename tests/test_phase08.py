@@ -84,3 +84,16 @@ class FinalTests(unittest.TestCase):
             store.delete(a.namespace,a.key)
             with self.assertRaises(CheckpointConflict):
                 store.put_once(a.namespace,a.key,a.value)
+
+    def test_same_query_is_not_parallel_research(self):
+        from mini_langchain.core.messages import ToolCall,ToolMessage
+        with TemporaryDirectory() as root:
+            model=FakeChatModel([AIMessage("",tool_calls=(ToolCall.create("s","search_sources",
+                {"query":"same","alternate_query":" SAME "}),)),
+                AIMessage('{"answer":"INSUFFICIENT_EVIDENCE","status":"insufficient"}')])
+            recorder=TraceRecorder()
+            run,report=build(root,model,recorder).invoke("q",thread_id="t")
+            result=next(m for m in run.messages if isinstance(m,ToolMessage))
+            self.assertEqual(result.status,"error")
+            self.assertEqual(recorder.summary()["retrieval_spans"],0)
+            self.assertEqual(report.status,"insufficient")

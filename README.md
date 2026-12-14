@@ -171,3 +171,14 @@ python -m benchmarks.integrated_eval --trace-dir local-traces
 ```
 
 Optional real model: export a configured key and run `python -m s24_integrated.code --live --db-dir private-research-db`; use `--resume` for an interrupted run. Approvals are interactive; never commit private DB or trace files. [Final audit](docs/final-engineering-audit.md) · [Acceptance](docs/architecture/phase-08.md) · [Source mapping](docs/upstream_analysis/phase-08.md). v1.0 denotes completed teaching curriculum, not production readiness.
+
+### Reproducible parity environment (Linux / Python 3.12)
+
+```sh
+python -m pip install -c constraints/parity-py312-linux.txt -e '.[parity]'
+python -m pip check
+python scripts/verify_curriculum.py
+python -m unittest discover -s tests/parity -v
+```
+
+Constraints are taken from a passing CI environment; not a cross-platform hash lock.

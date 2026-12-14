@@ -29,7 +29,8 @@ def report_from_run(run):
     if run.status!="completed":
         raise ReportValidationError("run has not completed")
     response=run.structured_response
-    if not isinstance(response,dict):
+    if (not isinstance(response,dict) or set(response)!={"answer","status"}
+            or any(not isinstance(v,str) for v in response.values())):
         raise ReportValidationError("missing structured report")
     answer,status=response["answer"],response["status"]
     calls={}
@@ -82,7 +83,8 @@ class ResearchAgent:
         @tool
         def search_sources(query:str,alternate_query:str)->list:
             """Search the local corpus with two distinct query formulations; return source chunks."""
-            if not query.strip() or not alternate_query.strip() or max(len(query),len(alternate_query))>1000:
+            if (not query.strip() or not alternate_query.strip() or max(len(query),len(alternate_query))>1000
+                    or query.strip().casefold()==alternate_query.strip().casefold()):
                 raise ValueError("invalid query")
             parent=recorder.current_id
             def search(text):

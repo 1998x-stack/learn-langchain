@@ -58,3 +58,5 @@ python -m unittest discover -s tests -v
 - [Phase 8 验收](docs/architecture/phase-08.md)
 - [最终工程审查](docs/final-engineering-audit.md)
 - `python -m benchmarks.integrated_eval --trace-dir local-traces` 实际运行本地集成实验，默认预设模型响应，不代表在线模型效果。
+
+Linux / Python 3.12 官方对照环境：`python -m pip install -c constraints/parity-py312-linux.txt -e '.[parity]'`。约束版本来自已通过的 CI，而非跨平台哈希锁。`python scripts/verify_curriculum.py` 验证 24 章结构与自主框架依赖边界。
