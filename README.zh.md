@@ -2,7 +2,7 @@
 
 不是 API 使用教程，而是通过最小实现理解框架抽象。参考 learn-claude-code 的独立章节教学方式。
 
-当前阶段：Phase 05，StateGraph → Reducer → Routing → Pregel Superstep。后续阶段见 [ROADMAP](ROADMAP.md)。
+当前阶段：Phase 06，Checkpoint → Short-term Memory → Long-term Memory。后续阶段见 [ROADMAP](ROADMAP.md)。
 
 ```sh
 python -m s01_raw_llm.code
@@ -41,3 +41,9 @@ python -m unittest discover -s tests -v
 - [S16 Pregel](s16_pregel/README.zh.md)
 - [Phase 5 验收](docs/architecture/phase-05.md)
 - `python -m benchmarks.graph_eval` 输出真实的本地超步轨迹。
+
+- [S17 Checkpoint](s17_checkpoint/README.zh.md)
+- [S18 Short Memory](s18_short_memory/README.zh.md)
+- [S19 Long Memory](s19_long_memory/README.zh.md)
+- [Phase 6 验收](docs/architecture/phase-06.md)
+- `python -m benchmarks.persistence_eval` 实际执行三次进程崩溃与恢复实验。
