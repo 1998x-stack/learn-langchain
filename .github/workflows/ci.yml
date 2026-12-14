@@ -77,6 +77,8 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -c constraints/parity-py312-linux.txt -e '.[parity]'
       - run: python -m unittest discover -s tests/parity -v
+      - name: Evaluation v3 paired fixture
+        run: python scripts/run_framework_evaluation.py --fixture --repetitions 1 --out ci-artifacts/evaluation.jsonl
       - name: Official demos (real subprocesses)
         run: python scripts/run_all_examples.py --offline --official --output-dir ci-artifacts
       - name: Release gate (offline surface)

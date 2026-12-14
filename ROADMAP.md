@@ -42,3 +42,7 @@ Entry points: `scripts/run_all_tests.py`, `scripts/run_all_examples.py`,
 `scripts/run_failure_injection.py`, `scripts/discover_provider_capabilities.py`,
 `scripts/run_live_smoke.py`, `scripts/run_framework_evaluation.py`,
 `scripts/verify_release.py`. Evidence index: `docs/audit/README.md`.
+
+## Post-curriculum engineering
+
+Evaluation v3 and durable lifecycle journal: [design and boundaries](docs/engineering/README.md). No additional teaching sessions; task-level pending writes, leases and live v3 reruns remain separate milestones.

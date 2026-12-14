@@ -76,3 +76,11 @@ python scripts/run_framework_evaluation.py --live
 ```
 
 真实调用一律显式开启，CI 中永不执行，且不会把凭据写入任何产物。
+
+## 工程演进：评估 v3 与持久化生命周期
+
+- `python scripts/run_framework_evaluation.py --fixture --frameworks mini --repetitions 1`：真实 Mini 框架、预设协议响应、无网络。
+- `python scripts/run_framework_evaluation.py --fixture --repetitions 1`：含官方对照，需 parity 环境。
+- `python scripts/run_framework_evaluation.py --live --repetitions 2 --max-requests 120`：显式在线实验。
+- `python scripts/run_framework_evaluation.py --replay <rows.jsonl>`：匹配数据集及 manifest 的离线重评分。
+- Durable Agent 新增 inspect；已记录失败需显式 retry_event_id 或 abort。见 [工程设计](docs/engineering/README.md)。
