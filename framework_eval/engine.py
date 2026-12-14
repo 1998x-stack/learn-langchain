@@ -180,7 +180,18 @@ def main(argv=None):
                      journal=Journal(event_log,run_id),secrets=secrets)
     report={**manifest,"transport_requests_used":budget.used,"network_requests_used":budget.used if args.live else 0,
             **summarize(rows,tasks,plan)}
+    # Preserve the earlier independent graph/approval parity evidence.
+    # Do not make provider calls or include these checks in task-success rates.
+    if args.frameworks=="both":
+        from .local_checks import deterministic_mini,deterministic_official,deterministic_approval
+        report["deterministic_local"]={}
+        for name,check in (("graph_mini",deterministic_mini),("graph_official",deterministic_official),("approval",deterministic_approval)):
+            try:
+                report["deterministic_local"][name]=check()
+            except Exception as exc:
+                report["deterministic_local"][name]={"error":type(exc).__name__}
     write_json(out.with_suffix(".report.json"),report)
     print(json.dumps({k:report[k] for k in ("mode","summary","paired","transport_requests_used")},indent=2))
     print(f"rows: {out}")
-    return int(any(r["status"] in ("error","skipped") or (not args.live and r["status"]!="passed") for r in rows))
+    local_error=any("error" in v for v in report.get("deterministic_local",{}).values())
+    return int(local_error or any(r["status"] in ("error","skipped") or (not args.live and r["status"]!="passed") for r in rows))

@@ -206,7 +206,9 @@ def collect_evidence(messages):
                     searches.add(call_id)
         elif role=="tool" and getattr(m,"status","success")=="success" and m.tool_call_id in searches:
             try:
-                records=json.loads(m.content)
+                # Official BaseTool preserves [] as valid empty message content;
+                # non-empty record lists are JSON text. Do not accept arbitrary blocks.
+                records=[] if isinstance(m.content,list) and not m.content else json.loads(m.content)
                 if not isinstance(records,list):
                     raise ValueError("not evidence list")
                 for item in records:

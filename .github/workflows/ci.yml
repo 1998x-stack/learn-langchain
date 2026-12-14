@@ -79,6 +79,12 @@ jobs:
       - run: python -m unittest discover -s tests/parity -v
       - name: Evaluation v3 paired fixture
         run: python scripts/run_framework_evaluation.py --fixture --repetitions 1 --out ci-artifacts/evaluation.jsonl
+      - name: Upload evaluation v3 fixture artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-v3-fixture
+          path: ci-artifacts/evaluation*
       - name: Official demos (real subprocesses)
         run: python scripts/run_all_examples.py --offline --official --output-dir ci-artifacts
       - name: Release gate (offline surface)
