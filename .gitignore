@@ -21,3 +21,8 @@ traces/
 local-traces/
 private-research-db/
 integrated-traces/
+
+# Local verification environments and raw experiment output.
+.venv*/
+artifacts/
+experiments/framework_evaluation/results/
