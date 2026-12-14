@@ -33,6 +33,17 @@ jobs:
           python -m s14_reducers.code
           python -m s15_routing.code
           python -m s16_pregel.code
+          python -m s17_checkpoint.code
+          python -m s18_short_memory.code
+          python -m s19_long_memory.code
+      - name: Persistence crash evaluation
+        run: |
+          set -o pipefail
+          python -m benchmarks.persistence_eval | tee persistence-eval.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: persistence-eval-${{ matrix.python }}
+          path: persistence-eval.jsonl
       - name: Graph superstep evaluation
         run: |
           set -o pipefail
@@ -74,3 +85,6 @@ jobs:
           python -m s14_reducers.official
           python -m s15_routing.official
           python -m s16_pregel.official
+          python -m s17_checkpoint.official
+          python -m s18_short_memory.official
+          python -m s19_long_memory.official

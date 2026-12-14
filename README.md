@@ -43,7 +43,7 @@ python -m unittest discover -s tests/parity -v
 | 03 Tools & Agent Loop | [S08](s08_tools/) · [S09](s09_agent_loop/) | Implemented; see CI for verification |
 | 04 Retrieval & RAG | [S10](s10_documents/) · [S11](s11_vectorstore/) · [S12](s12_retrieval/) | Implemented; see CI for verification |
 | 05 Graph Runtime | [S13](s13_state_graph/) · [S14](s14_reducers/) · [S15](s15_routing/) · [S16](s16_pregel/) | Implemented; see CI for verification |
-| 06 Persistence & Memory | S17–S19 | Planned |
+| 06 Persistence & Memory | [S17](s17_checkpoint/) · [S18](s18_short_memory/) · [S19](s19_long_memory/) | Implemented; see CI for verification |
 | 07 Agent Harness | S20–S22 | Planned |
 | 08 Production Integration | S23–S24 | Planned |
 
@@ -119,3 +119,17 @@ flowchart LR
 ```
 
 Run `python -m s16_pregel.code` and `python -m benchmarks.graph_eval` for actual committed superstep traces. S15 shows GraphAgent reusing Phase 3 tools. [Acceptance](docs/architecture/phase-05.md) · [Source mapping](docs/upstream_analysis/phase-05.md).
+
+## Phase 6 architecture
+
+```mermaid
+flowchart LR
+  F[Committed RunFrame] --> C[SQLite checkpoint]
+  C --> R[Restart and resume]
+  R --> F
+  C --> H[Thread transcript]
+  H --> T[Trimmed model context]
+  S[Namespaced SQLite store] --> T
+```
+
+Run `python -m s17_checkpoint.code` for the actual crash/replay demo, `python -m s18_short_memory.code` for thread history, `python -m s19_long_memory.code` for shared memory, and `python -m benchmarks.persistence_eval` for three crash trials. Store and checkpoint DBs are separate. [Acceptance](docs/architecture/phase-06.md) · [Source mapping](docs/upstream_analysis/phase-06.md).

@@ -9,3 +9,11 @@ dist/
 .coverage
 data/
 traces/
+
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*-eval.jsonl
