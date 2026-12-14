@@ -1,5 +1,5 @@
 """Anthropic adapter: system prompt is separate from conversation messages."""
-from mini_langchain.core.messages import AIMessage, SystemMessage, ToolMessage, Usage, to_wire
+from mini_langchain.core.messages import AIMessage, SystemMessage, ToolMessage, to_wire, parse_usage
 from .base import BaseChatModel
 from .transport import ProviderError, Transport, post_json
 
@@ -38,8 +38,8 @@ class AnthropicChatModel(BaseChatModel):
             if any(b["type"] != "text" for b in blocks):
                 raise ValueError("non-text block unsupported")
             text = "".join(b["text"] for b in blocks)
-            usage = result.get("usage")
-            tokens = Usage(usage["input_tokens"], usage["output_tokens"]) if usage else None
+            tokens = parse_usage(result.get("usage"),
+                                 input_key="input_tokens", output_key="output_tokens")
             return AIMessage(text, tokens, result.get("stop_reason"))
         except (KeyError, TypeError, ValueError, AttributeError):
             raise ProviderError("invalid or unsupported Anthropic response") from None

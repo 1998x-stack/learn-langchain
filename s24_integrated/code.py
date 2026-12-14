@@ -18,7 +18,7 @@ def build(root,model,recorder):
     root.mkdir(parents=True,exist_ok=True)
     store=SQLiteStore(root/"memory.sqlite")
     saver=SQLiteSaver(root/"checkpoint.sqlite")
-    return ResearchAgent(model,build_store().as_retriever(k=3,min_score=.01),
+    return ResearchAgent(model,build_store().as_retriever(k=3,min_score=.01,require_lexical_overlap=True),
                          saver=saver,store=store,user_id="demo",recorder=recorder)
 
 def scripted_start():

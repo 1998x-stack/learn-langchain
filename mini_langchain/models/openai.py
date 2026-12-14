@@ -1,5 +1,5 @@
 """OpenAI-compatible text and function-call adapter."""
-from mini_langchain.core.messages import AIMessage, ToolMessage, Usage, to_wire, from_wire
+from mini_langchain.core.messages import AIMessage, ToolMessage, to_wire, from_wire, parse_usage
 from mini_langchain.core.tools import ToolRegistry
 from mini_langchain.core.runnable import RunnableLambda
 from mini_langchain.core.messages import normalize_input
@@ -70,8 +70,8 @@ class OpenAIChatModel(BaseChatModel):
             reply = from_wire({"role": "assistant", **message})
             if not isinstance(reply, AIMessage) or (reply.tool_calls and not schemas):
                 raise ValueError("unexpected response type or tool calls")
-            usage = result.get("usage")
-            tokens = Usage(usage["prompt_tokens"], usage["completion_tokens"]) if usage else None
+            tokens = parse_usage(result.get("usage"),
+                                 input_key="prompt_tokens", output_key="completion_tokens")
             return AIMessage(reply.content, tokens, choice.get("finish_reason"), reply.tool_calls)
         except (KeyError, IndexError, TypeError, ValueError, AttributeError):
             raise ProviderError("invalid or unsupported completion response") from None

@@ -38,6 +38,20 @@ class Usage:
     def total_tokens(self) -> int:
         return self.input_tokens + self.output_tokens
 
+def parse_usage(raw, *, input_key: str, output_key: str) -> Usage | None:
+    """Reported token counts, or None when the provider block is unusable.
+
+    A provider that reports a partial or null usage block must not make an
+    otherwise valid completion fail, and a missing count must never be
+    reported as zero. Unknown stays None.
+    """
+    if not isinstance(raw, Mapping):
+        return None
+    try:
+        return Usage(raw[input_key], raw[output_key])
+    except (KeyError, TypeError, ValueError):
+        return None
+
 @dataclass(frozen=True)
 class ToolCall:
     id: str

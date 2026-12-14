@@ -15,7 +15,11 @@ class StateGraph:
             raise GraphCompileError("invalid or duplicate node name")
         if isinstance(destinations, str):
             raise GraphCompileError("destinations must be a sequence")
-        self.nodes[name] = (coerce_to_runnable(action), tuple(destinations))
+        destinations = tuple(destinations)
+        if destinations and (any(not isinstance(d, str) or not d for d in destinations)
+                             or len(set(destinations)) != len(destinations)):
+            raise GraphCompileError("destinations must be distinct node names")
+        self.nodes[name] = (coerce_to_runnable(action), destinations)
         return self
 
     def add_edge(self, start, end):
@@ -23,9 +27,19 @@ class StateGraph:
             sources = tuple(start)
             if len(sources) < 2 or len(set(sources)) != len(sources) or START in sources or END in sources:
                 raise GraphCompileError("join requires distinct ordinary source nodes")
+            if not isinstance(end, str) or not end:
+                raise GraphCompileError("join target must be a node name")
             if (sources, end) not in self.joins:
                 self.joins.append((sources, end))
         else:
+            if not isinstance(start, str) or not start:
+                raise GraphCompileError("edge source must be a node name")
+            # An edge has exactly one target. Fan-out is expressed with
+            # add_conditional_edges returning a list, never an implicit list here.
+            if not isinstance(end, str) or not end:
+                raise GraphCompileError("edge target must be a single node name")
+            if end == START:
+                raise GraphCompileError("START cannot be an edge target")
             targets = self.edges.setdefault(start, [])
             if end not in targets:
                 targets.append(end)
