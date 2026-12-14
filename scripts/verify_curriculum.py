@@ -14,7 +14,8 @@ def verify():
             assert (lesson/name).is_file(),f"{lesson.name}: missing {name}"
     for phase in range(1,9):
         for group in ("architecture","upstream_analysis"):
-            assert (ROOT/"docs"/group/f"phase-{phase:02}.md").is_file(),f"missing {group} {phase}"
+            filename = "baseline.md" if phase == 1 and group == "upstream_analysis" else f"phase-{phase:02}.md"
+            assert (ROOT/"docs"/group/filename).is_file(),f"missing {group} {phase}"
     for source in (ROOT/"mini_langchain").rglob("*.py"):
         for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
             names=([a.name for a in node.names] if isinstance(node,ast.Import) else
