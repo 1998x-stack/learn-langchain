@@ -42,11 +42,12 @@ class VectorStoreRetriever(BaseRetriever):
         self.require_lexical_overlap = require_lexical_overlap is True
 
     def _get_relevant_documents(self, query):
-        docs = self.store.similarity_search(query, self.k,
-            metadata_filter=self.metadata_filter, min_score=self.min_score)
-        if not self.require_lexical_overlap:
-            return docs
-        wanted = lexical_tokens(query)
-        if not wanted:
-            return []
-        return [doc for doc in docs if wanted & lexical_tokens(doc.page_content)]
+        predicate = None
+        if self.require_lexical_overlap:
+            wanted = lexical_tokens(query)
+            if not wanted:
+                return []
+            predicate = lambda doc: bool(wanted & lexical_tokens(doc.page_content))
+        return self.store.similarity_search(query, self.k,
+            metadata_filter=self.metadata_filter, min_score=self.min_score,
+            **({"document_filter": predicate} if predicate is not None else {}))

@@ -91,22 +91,23 @@ class MeteredModel(OpenAIChatModel):
         def transport(url, headers, payload, timeout):
             started = time.perf_counter()
             try:
-                result = post_json(url, headers, payload, timeout)
+                result = self.transport(url, headers, payload, timeout)
             except ProviderError as exc:
                 with self._lock:
                     self.calls.append({"ms": int((time.perf_counter() - started) * 1000),
                                        "status": exc.status, "error": "provider_error",
                                        "input_tokens": None, "output_tokens": None})
                 raise
-            usage = result.get("usage") or {}
+            from mini_langchain.core.messages import parse_usage
+            usage = parse_usage(result.get("usage"),input_key="prompt_tokens",output_key="completion_tokens")
             choice = (result.get("choices") or [{}])[0] if result.get("choices") else {}
             with self._lock:
                 self.calls.append({
                     "ms": int((time.perf_counter() - started) * 1000),
                     "status": 200,
                     "error": None,
-                    "input_tokens": usage.get("prompt_tokens") if isinstance(usage, dict) else None,
-                    "output_tokens": usage.get("completion_tokens") if isinstance(usage, dict) else None,
+                    "input_tokens": usage.input_tokens if usage is not None else None,
+                    "output_tokens": usage.output_tokens if usage is not None else None,
                     "finish_reason": choice.get("finish_reason"),
                 })
             return result
@@ -119,11 +120,11 @@ class MeteredModel(OpenAIChatModel):
     def totals(self):
         with self._lock:
             calls = list(self.calls)
-        known = [c for c in calls if c["input_tokens"] is not None]
+        known = [c for c in calls if c["input_tokens"] is not None and c["output_tokens"] is not None]
         return {
             "model_calls": len(calls),
-            "input_tokens": sum(c["input_tokens"] for c in known) if known else None,
-            "output_tokens": sum(c["output_tokens"] for c in known) if known else None,
+            "input_tokens": sum(c["input_tokens"] for c in known) if known and len(known)==len(calls) else None,
+            "output_tokens": sum(c["output_tokens"] for c in known) if known and len(known)==len(calls) else None,
             "usage_reported_calls": len(known),
             "latency_ms": sum(c["ms"] for c in calls),
         }
@@ -372,7 +373,7 @@ def _safe_detail(exc: BaseException) -> dict:
     if frames:
         last = frames[-1]
         where = f"{Path(last.filename).name}:{last.lineno}:{last.name}"
-    return {"where": where, "message": str(exc)[:180]}
+    return {"where": where, "type": type(exc).__name__}
 
 
 def main(argv=None) -> int:
@@ -380,7 +381,8 @@ def main(argv=None) -> int:
     parser.add_argument("--live", action="store_true", help="required: perform real inference")
     parser.add_argument("--only", default="", help="comma separated item names")
     parser.add_argument("--out", default="experiments/framework_evaluation/results/live-smoke.jsonl")
-    parser.add_argument("--timeout", type=int, default=180)
+    parser.add_argument("--timeout", type=int, default=60, help="per HTTP request timeout")
+    parser.add_argument("--max-model-calls",type=int,default=60)
     args = parser.parse_args(argv)
     if not args.live:
         print("refusing to run without --live (this runner makes real provider calls)", file=sys.stderr)
@@ -390,10 +392,20 @@ def main(argv=None) -> int:
         return 2
 
     settings = provider_settings()
+    from scripts.eval_support import RequestBudget, BudgetExhausted
+    if args.timeout<1 or args.max_model_calls<1:
+        parser.error("positive timeout and HTTP request budget required")
+    if not any(os.getenv(n) for n in settings["api_key_env"] if n):
+        parser.error("selected provider credential is missing")
     model = meter()
+    model.timeout = min(model.timeout,args.timeout)
+    budget = RequestBudget(args.max_model_calls)
+    model.transport = budget.wrap(model.transport)
     selected = [x.strip() for x in args.only.split(",") if x.strip()]
     items = [(n, f) for n, f in ITEMS if not selected or n in selected]
 
+    if not items or set(selected)-{n for n,_ in items}:
+        parser.error("unknown or empty item selection")
     out = Path(args.out)
     if not out.is_absolute():
         out = ROOT / out
@@ -403,16 +415,26 @@ def main(argv=None) -> int:
 
     rows = []
     failures = 0
+    auth_blocked = False
     for name, fn in items:
+        if auth_blocked or budget.used>=budget.limit:
+            rows.append({"item":name,"mode":"live","ok":False,"status":"skipped",
+                         "model_calls":0,"input_tokens":None,"output_tokens":None,
+                         "usage_reported_calls":0,"reason":"auth or HTTP budget exhausted"})
+            failures += 1
+            continue
         model.reset()
         started = time.perf_counter()
+        before_requests = budget.used
         row = {"item": name, "provider": settings["provider"], "requested_model": settings["model"],
                "base_url": settings["base_url"], "mode": "live",
-               "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started))}
+               "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         try:
             payload = fn(model)
             row.update(payload)
         except ProviderError as exc:
+            if exc.status in (401,403):
+                auth_blocked = True
             row.update({"ok": False, "error_category": "provider_error", "provider_status": exc.status,
                         "error_detail": _safe_detail(exc)})
         except Exception as exc:  # noqa: BLE001 - categorized, never raw payloads
@@ -420,6 +442,7 @@ def main(argv=None) -> int:
                         "error_detail": _safe_detail(exc)})
         row["duration_ms"] = int((time.perf_counter() - started) * 1000)
         row.update(model.totals())
+        row["http_requests"]=budget.used-before_requests
         rows.append(row)
         status = "PASS" if row.get("ok") else "FAIL"
         failures += 0 if row.get("ok") else 1
@@ -440,6 +463,8 @@ def main(argv=None) -> int:
         "passed": len(rows) - failures,
         "failed": failures,
         "total_model_calls": sum(r["model_calls"] for r in rows),
+        "http_requests":budget.used,
+        "http_request_budget":budget.limit,
         "total_input_tokens": sum(r["input_tokens"] for r in rows if r["input_tokens"] is not None),
         "total_output_tokens": sum(r["output_tokens"] for r in rows if r["output_tokens"] is not None),
         "usage_reporting_gaps": sum(1 for r in rows if r["usage_reported_calls"] != r["model_calls"]),

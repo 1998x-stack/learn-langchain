@@ -26,6 +26,7 @@ class HarnessState(TypedDict):
     review:list
     decisions:dict
     structured_response:dict | None
+    aborted:bool
 
 @dataclass(frozen=True)
 class AgentRun:
@@ -242,12 +243,12 @@ class AgentHarness:
         validate_history(messages)
         return {"messages":messages,"model_calls":0,"tool_calls":0,"user_id":user_id,
                 "thread_id":thread_id,"attributes":deepcopy(attributes or {}),"visible_tools":[],
-                "review":[],"decisions":{},"structured_response":None}
+                "review":[],"decisions":{},"structured_response":None,"aborted":False}
 
     @staticmethod
     def _result(frame,version=None,run_id=None):
         s=frame.state
-        return AgentRun("interrupted" if frame.pending else "completed",tuple(s["messages"]),
+        return AgentRun("interrupted" if frame.pending else "aborted" if s.get("aborted",False) else "completed",tuple(s["messages"]),
                         s["model_calls"],s["tool_calls"],s["structured_response"],
                         tuple(deepcopy(s["review"])) if frame.pending else (),version,run_id)
 
@@ -326,11 +327,11 @@ class AgentHarness:
         state["messages"]=messages
         state["review"]=[]
         state["decisions"]={}
-        repaired=type(frame)(state,(),frame.arrivals,frame.step)
+        state["structured_response"]=None
+        state["aborted"]=True
+        repaired=type(frame)(state,(),tuple(frozenset() for _ in frame.arrivals),frame.step)
         committed=self._durable.replace_frame(thread_id,cp.version,repaired)
-        run=self._result(committed.frame,committed.version,committed.run_id)
-        return AgentRun("aborted",run.messages,run.model_calls,run.tool_calls,
-                        run.structured_response,(),run.version,run.run_id)
+        return self._result(committed.frame,committed.version,committed.run_id)
 
 def create_agent(model,tools=(),**kwargs):
     return AgentHarness(model,tools,**kwargs)
