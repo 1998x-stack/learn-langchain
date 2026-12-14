@@ -1,6 +1,9 @@
 """OpenAI-compatible text and function-call adapter."""
 from mini_langchain.core.messages import AIMessage, ToolMessage, Usage, to_wire, from_wire
 from mini_langchain.core.tools import ToolRegistry
+from mini_langchain.core.runnable import RunnableLambda
+from mini_langchain.core.messages import normalize_input
+from copy import deepcopy
 from .base import BaseChatModel, BoundChatModel
 from .transport import ProviderError, Transport, post_json
 
@@ -24,12 +27,23 @@ def raw_completion(*, api_key: str, base_url: str, model: str,
 class OpenAIChatModel(BaseChatModel):
     def __init__(self, *, api_key: str, model: str,
                  base_url: str = "https://api.openai.com/v1",
-                 timeout: float = 60, transport: Transport = post_json):
+                 timeout: float = 60, transport: Transport = post_json,
+                 native_json_schema: bool = False):
         self.api_key, self.model, self.base_url = api_key, model, base_url
         self.timeout, self.transport = timeout, transport
+        self.native_json_schema = native_json_schema is True
 
     def bind_tools(self, tools):
         return BoundChatModel(self, ToolRegistry(tools).schemas())
+
+    def bind_response_format(self, tools, schema):
+        if not self.native_json_schema:
+            raise ValueError("native JSON schema support must be explicitly enabled for this model")
+        schemas = ToolRegistry(tools).schemas()
+        response_format = {"type":"json_schema","json_schema":{
+            "name":"structured_response","strict":True,"schema":deepcopy(schema)}}
+        return RunnableLambda(lambda value: self._request(normalize_input(value),schemas,
+                                                          response_format=response_format))
 
     def _tool_options(self):
         return {}
@@ -42,11 +56,14 @@ class OpenAIChatModel(BaseChatModel):
     def _generate_with_tools(self, messages, schemas):
         return self._request(messages, schemas)
 
-    def _request(self, messages, schemas):
+    def _request(self, messages, schemas, *, response_format=None):
+        options = self._tool_options() if schemas is not None else {}
+        if response_format is not None:
+            options = {**options, "response_format": response_format}
         result = raw_completion(api_key=self.api_key, base_url=self.base_url,
                                 model=self.model, messages=[to_wire(m) for m in messages],
                                 timeout=self.timeout, transport=self.transport, tools=schemas,
-                                extra_body=self._tool_options() if schemas else None)
+                                extra_body=options or None)
         try:
             choice = result["choices"][0]
             message = choice["message"]

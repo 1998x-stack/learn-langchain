@@ -14,3 +14,15 @@ class HarnessParity(unittest.TestCase):
         first=graph.invoke({},config)
         self.assertIn("__interrupt__",first)
         self.assertTrue(graph.invoke(Command(resume=True),config)["approved"])
+
+    def test_actual_create_agent_tool_loop(self):
+        from s20_agent_factory.official import run
+        from s08_tools.code import multiply
+        from mini_langchain.agents import create_agent
+        from mini_langchain.models.fake import FakeChatModel
+        from mini_langchain.core.messages import AIMessage,ToolCall
+        mini=create_agent(FakeChatModel([AIMessage("",tool_calls=(ToolCall.create("c","multiply",{"a":3}),)),
+                                         AIMessage("6")]),[multiply]).invoke("q")
+        official=run()
+        self.assertEqual([m.content for m in mini.messages],[m.content for m in official["messages"]])
+        self.assertEqual(official["messages"][-2].tool_call_id,mini.messages[-2].tool_call_id)

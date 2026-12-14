@@ -1,6 +1,6 @@
 """Scalar object schemas: JSON-text validation or a synthetic output tool.
 
-No provider-native schema enforcement is claimed.
+ProviderStrategy requires an explicitly capable transport; local validation always runs.
 """
 import inspect
 from mini_langchain.core.tools import BaseTool,ToolValidationError
@@ -36,3 +36,8 @@ class JsonStrategy:
 class ToolStrategy(JsonStrategy):
     def instruction(self):
         return "Finish by calling submit_structured_response once with the final answer fields."
+
+class ProviderStrategy(JsonStrategy):
+    """Explicit native JSON-schema request, never a silent fallback."""
+    def instruction(self):
+        return "Return the final answer in the configured JSON schema."

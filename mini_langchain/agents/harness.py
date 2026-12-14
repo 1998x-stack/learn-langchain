@@ -11,7 +11,7 @@ from mini_langchain.persistence.sqlite import DurableGraph,CheckpointConflict,re
 from mini_langchain.persistence.short_memory import trim_history
 from .loop import validate_history,AgentProtocolError,AgentLimitError
 from .middleware import RuntimeContext,ModelRequest,ToolRequest,wrap_chain
-from .structured import JsonStrategy,ToolStrategy,StructuredOutputError
+from .structured import JsonStrategy,ToolStrategy,ProviderStrategy,StructuredOutputError
 
 class ApprovalError(ValueError): pass
 
@@ -117,7 +117,17 @@ class AgentHarness:
                 selected=[self.registry.tools[n] for n in r.tools]
                 if isinstance(response_format,ToolStrategy):
                     selected.append(response_format.output_tool)
-                bound=r.model.bind_tools(selected) if selected else r.model
+                has_tool_history=any(isinstance(m,ToolMessage) or
+                                     (isinstance(m,AIMessage) and m.tool_calls) for m in r.messages)
+                if isinstance(response_format,ProviderStrategy):
+                    bind=getattr(r.model,"bind_response_format",None)
+                    if not callable(bind):
+                        raise StructuredOutputError("model lacks explicit native schema support")
+                    bound=bind(selected,response_format.output_tool.args_schema)
+                elif selected or has_tool_history:
+                    bound=r.model.bind_tools(selected)
+                else:
+                    bound=r.model
                 return bound.invoke(list(r.messages),config)
             if not isinstance(req,ModelRequest):
                 raise AgentProtocolError("expected ModelRequest")

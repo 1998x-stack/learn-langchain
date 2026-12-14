@@ -4,7 +4,7 @@
 
 > Pause before the effect, then resume with an explicit decision.
 
-A committed review barrier persists raw call envelopes. Resume requires exact decision IDs and matching checkpoint version/run ID. The tool node verifies committed decisions before execution. JsonStrategy validates final JSON text; ToolStrategy validates a synthetic output tool call, never executes an external action.
+A committed review barrier persists raw call envelopes. Resume requires exact decision IDs and matching checkpoint version/run ID. The tool node verifies committed decisions before execution. JsonStrategy validates final JSON text; ToolStrategy validates a synthetic output tool call; ProviderStrategy sends a native JSON schema request through an explicitly opted-in OpenAI-compatible adapter and validates locally. No live enforcement claim.
 
 ![Mechanism](images/architecture.svg)
 

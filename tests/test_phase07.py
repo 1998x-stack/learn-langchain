@@ -4,7 +4,7 @@ from pathlib import Path
 from mini_langchain.agents import create_agent
 from mini_langchain.agents.harness import ApprovalError
 from mini_langchain.agents.middleware import AgentMiddleware,SkillRouter,ModelRouter
-from mini_langchain.agents.structured import JsonStrategy,ToolStrategy,StructuredOutputError
+from mini_langchain.agents.structured import JsonStrategy,ToolStrategy,ProviderStrategy,StructuredOutputError
 from mini_langchain.core.messages import AIMessage,ToolCall,ToolMessage
 from mini_langchain.core.tools import tool
 from mini_langchain.models.fake import FakeChatModel
@@ -133,3 +133,77 @@ class HarnessTests(unittest.TestCase):
             r=agent.invoke("two",thread_id="t",user_id="u")
             self.assertEqual([m.content for m in r.messages],["one","a","two","b"])
             self.assertEqual([i.value for i in hook.items],[{"style":"brief"}])
+
+    def test_provider_wire_and_dynamic_empty_tools(self):
+        from mini_langchain.models.openai import OpenAIChatModel
+        requests=[]
+        def transport(url,headers,payload,timeout):
+            requests.append(payload)
+            message=({"role":"assistant","content":None,
+                      "tool_calls":[ToolCall.create("c","multiply",{"a":3}).to_wire()]}
+                     if len(requests)==1 else {"role":"assistant","content":'{"total":6}'})
+            return {"choices":[{"message":message,"finish_reason":"tool_calls" if len(requests)==1 else "stop"}]}
+        class Narrow(AgentMiddleware):
+            def before_model(self,r):
+                return r.override(tools=()) if any(isinstance(m,ToolMessage) for m in r.messages) else r
+        model=OpenAIChatModel(api_key="fixture",model="fixture",transport=transport,native_json_schema=True)
+        result=create_agent(model,[multiply],middleware=[Narrow()],
+                            response_format=ProviderStrategy({"total":int})).invoke("q")
+        self.assertEqual(result.structured_response,{"total":6})
+        self.assertIn("tools",requests[0])
+        self.assertNotIn("tools",requests[1])
+        self.assertEqual(requests[1]["messages"][-1]["tool_call_id"],"c")
+        self.assertTrue(requests[1]["response_format"]["json_schema"]["strict"])
+        self.assertEqual(requests[1]["response_format"]["json_schema"]["schema"]["required"],["total"])
+        with self.assertRaises(ValueError):
+            create_agent(OpenAIChatModel(api_key="fixture",model="fixture",transport=transport),
+                         response_format=ProviderStrategy({"total":int})).invoke("q")
+        self.assertEqual(len(requests),2)
+
+    def test_non_native_empty_tool_history(self):
+        from mini_langchain.models.deepseek import DeepSeekChatModel
+        requests=[]
+        def transport(url,headers,payload,timeout):
+            requests.append(payload)
+            if len(requests)==1:
+                return {"choices":[{"message":{"role":"assistant","content":None,
+                    "tool_calls":[ToolCall.create("c","multiply",{"a":3}).to_wire()]},"finish_reason":"tool_calls"}]}
+            return {"choices":[{"message":{"role":"assistant","content":"6"},"finish_reason":"stop"}]}
+        class Narrow(AgentMiddleware):
+            def before_model(self,r):
+                return r.override(tools=()) if any(isinstance(m,ToolMessage) for m in r.messages) else r
+        model=DeepSeekChatModel(api_key="fixture",transport=transport)
+        self.assertEqual(create_agent(model,[multiply],middleware=[Narrow()]).invoke("q").answer,"6")
+        self.assertNotIn("tools",requests[1])
+        self.assertEqual(requests[1]["thinking"],{"type":"disabled"})
+        self.assertEqual(requests[1]["messages"][-1]["tool_call_id"],"c")
+
+    def test_committed_review_recovery_and_mixed_batch(self):
+        with TemporaryDirectory() as root:
+            hits=[]
+            @tool
+            def action(x:int):
+                """Record local invocation."""
+                hits.append(x)
+                return x
+            saver=SQLiteSaver(Path(root)/"cp.sqlite")
+            calls=(ToolCall.create("a","action",{"x":1}),ToolCall.create("b","action",{"x":2}),
+                   ToolCall.create("c","multiply",{"a":3}))
+            agent=create_agent(FakeChatModel([AIMessage("",tool_calls=calls)]),[action,multiply],
+                               checkpointer=saver,approval_tools=["action"])
+            paused=agent.invoke("q",thread_id="t")
+            self.assertEqual([c["id"] for c in paused.approval_requests],["a","b"])
+            with self.assertRaises(ApprovalError):
+                agent.resume("t",expected_version=paused.version,run_id=paused.run_id,decisions={"a":"approve"})
+            self.assertEqual(hits,[])
+            # Fault injection at the committed decision barrier, before executing tools.
+            committed,_=agent._durable.advance("t",paused.version,{"_approval_decisions":{"a":"approve","b":"reject"}})
+            self.assertEqual([t.node for t in committed.frame.pending],["tools"])
+            self.assertEqual(hits,[])
+            reopened=create_agent(FakeChatModel(["done"]),[action,multiply],checkpointer=SQLiteSaver(saver.path),
+                                  approval_tools=["action"])
+            done=reopened.resume("t")
+            self.assertEqual(hits,[1])
+            results=[m for m in done.messages if isinstance(m,ToolMessage)]
+            self.assertEqual([(m.tool_call_id,m.status) for m in results],[("a","success"),("b","error"),("c","success")])
+            self.assertEqual(done.tool_calls,3)

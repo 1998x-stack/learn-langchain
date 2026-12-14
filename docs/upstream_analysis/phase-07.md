@@ -7,6 +7,6 @@
 | factory.py | agents/harness.py | graph factory, fixed lifecycle nodes |
 | middleware/types.py | agents/middleware.py | synchronous hooks and single-use wrappers |
 | middleware/human_in_the_loop.py | committed review node | approve/reject only, versioned barrier |
-| structured_output.py | agents/structured.py | JSON text / synthetic tool; native ProviderStrategy deferred |
+| structured_output.py | agents/structured.py | JSON text / synthetic tool / explicit native JSON schema wire |
 
-The upstream factory is richer: node-style middleware state updates, async hooks, ToolNode and runtime context, native structured output strategies and retries. Our fixed graph isolates the contracts, not exact APIs. Official demos use already pinned langgraph and langchain-core; no unverified full langchain package dependency added.
+The upstream factory is richer: node-style middleware state updates, async hooks, ToolNode and runtime context, automatic native structured output capability selection and retries. Our fixed graph isolates the contracts, not exact APIs. Official S20 now runs actual create_agent with a scripted BaseChatModel, pinned langchain==1.6.0 (published PyPI release, matching upstream dependency declarations). Official S21/S22 retain lower-level comparisons. ProviderStrategy mirrors the upstream response_format shape with explicit capability opt-in; no live claim.
