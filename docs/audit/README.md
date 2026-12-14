@@ -47,3 +47,7 @@ Every result is labelled with one of:
 | `deterministic` | no model involved at all |
 
 Fixture and live numbers are never mixed in the same table.
+
+## Second-pass review
+
+[21 — Correctness and evaluation integrity](21-second-pass-correctness.md): scoring v2, durable abort, transport request budgets and pre-Top-K filtering. Historical v1 live metrics are preserved, not reinterpreted as v2.

@@ -1,11 +1,10 @@
 {
-  "dataset_version": "1.0.0",
+  "dataset_version": "2.0.0",
   "created": "2026-12-14",
   "notes": [
-    "Every expected_answer, tool argument and evidence id is a hand-written deterministic label.",
-    "No task is generated or judged by the model under test.",
-    "expected_answer containment is the success criterion for free text; arithmetic tasks are exact.",
-    "Both frameworks receive the same user_input, system_prompt_id, tool names and step bounds."
+    "Hand-written labels; no model judge.",
+    "Numeric answers require all expected numeric tokens and no extras; RAG needs answer keyword, relevant source and valid citation membership; abstention is exact.",
+    "Agent tasks require actual expected tool execution and labeled arguments. This is not semantic entailment scoring."
   ],
   "tasks": [
     {
@@ -22,8 +21,13 @@
       "expected_evidence_ids": [],
       "success_criteria": "answer contains 51 and no other number",
       "maximum_steps": 1,
-      "applicable_frameworks": ["mini", "official"],
-      "required_capabilities": ["basic_completion"]
+      "applicable_frameworks": [
+        "mini",
+        "official"
+      ],
+      "required_capabilities": [
+        "basic_completion"
+      ]
     },
     {
       "task_id": "t02_structured_total",
@@ -39,8 +43,13 @@
       "expected_evidence_ids": [],
       "success_criteria": "validated structured object {total: 7}",
       "maximum_steps": 3,
-      "applicable_frameworks": ["mini", "official"],
-      "required_capabilities": ["tool_call_single"]
+      "applicable_frameworks": [
+        "mini",
+        "official"
+      ],
+      "required_capabilities": [
+        "tool_call_single"
+      ]
     },
     {
       "task_id": "t03_single_tool",
@@ -50,14 +59,27 @@
       "user_input": "Use the add tool to compute 2 + 3. Then state the number only.",
       "system_prompt_id": "tool_user",
       "expected_behavior": "answer",
-      "expected_tool_names": ["add"],
-      "expected_tool_arguments": {"add": {"a": 2, "b": 3}},
+      "expected_tool_names": [
+        "add"
+      ],
+      "expected_tool_arguments": {
+        "add": {
+          "a": 2,
+          "b": 3
+        }
+      },
       "expected_answer": "5",
       "expected_evidence_ids": [],
       "success_criteria": "add executed once with the given arguments and final answer 5",
       "maximum_steps": 4,
-      "applicable_frameworks": ["mini", "official"],
-      "required_capabilities": ["tool_call_single", "tool_result_continuation"]
+      "applicable_frameworks": [
+        "mini",
+        "official"
+      ],
+      "required_capabilities": [
+        "tool_call_single",
+        "tool_result_continuation"
+      ]
     },
     {
       "task_id": "t04_multi_tool",
@@ -67,14 +89,35 @@
       "user_input": "In one turn call add(2, 3) and multiply(4, 5). Then report both numbers.",
       "system_prompt_id": "tool_user",
       "expected_behavior": "answer",
-      "expected_tool_names": ["add", "multiply"],
-      "expected_tool_arguments": {"add": {"a": 2, "b": 3}, "multiply": {"a": 4, "b": 5}},
+      "expected_tool_names": [
+        "add",
+        "multiply"
+      ],
+      "expected_tool_arguments": {
+        "add": {
+          "a": 2,
+          "b": 3
+        },
+        "multiply": {
+          "a": 4,
+          "b": 5
+        }
+      },
       "expected_answer": "5",
       "expected_evidence_ids": [],
       "success_criteria": "both tools executed with the given arguments and both results reported",
       "maximum_steps": 4,
-      "applicable_frameworks": ["mini", "official"],
-      "required_capabilities": ["tool_calls_multiple"]
+      "applicable_frameworks": [
+        "mini",
+        "official"
+      ],
+      "required_capabilities": [
+        "tool_calls_multiple"
+      ],
+      "expected_numbers": [
+        "5",
+        "20"
+      ]
     },
     {
       "task_id": "t05_agent_loop",
@@ -84,14 +127,32 @@
       "user_input": "Compute (2 + 3) * 4 by calling tools step by step, then state the final number only.",
       "system_prompt_id": "tool_user",
       "expected_behavior": "answer",
-      "expected_tool_names": ["add", "multiply"],
-      "expected_tool_arguments": {"multiply": {"a": 5, "b": 4}},
+      "expected_tool_names": [
+        "add",
+        "multiply"
+      ],
+      "expected_tool_arguments": {
+        "multiply": {
+          "a": 5,
+          "b": 4
+        },
+        "add": {
+          "a": 2,
+          "b": 3
+        }
+      },
       "expected_answer": "20",
       "expected_evidence_ids": [],
       "success_criteria": "two model turns with dependent tool calls and final answer 20",
       "maximum_steps": 6,
-      "applicable_frameworks": ["mini", "official"],
-      "required_capabilities": ["tool_call_single", "tool_result_continuation"]
+      "applicable_frameworks": [
+        "mini",
+        "official"
+      ],
+      "required_capabilities": [
+        "tool_call_single",
+        "tool_result_continuation"
+      ]
     },
     {
       "task_id": "t06_rag_citation",
@@ -101,14 +162,23 @@
       "user_input": "Which similarity metric ranks vector store chunks?",
       "system_prompt_id": "rag_cited",
       "expected_behavior": "answer",
-      "expected_tool_names": ["search_knowledge"],
+      "expected_tool_names": [
+        "search_knowledge"
+      ],
       "expected_tool_arguments": {},
       "expected_answer": "cosine similarity",
-      "expected_evidence_ids": ["retrieval"],
-      "success_criteria": "answer cites at least one retrieved chunk id that exists in the evidence set",
+      "expected_evidence_ids": [
+        "retrieval"
+      ],
+      "success_criteria": "Expected answer phrase and at least one citation from the expected retrieval source; all citations must exist in current evidence",
       "maximum_steps": 4,
-      "applicable_frameworks": ["mini", "official"],
-      "required_capabilities": ["tool_call_single"]
+      "applicable_frameworks": [
+        "mini",
+        "official"
+      ],
+      "required_capabilities": [
+        "tool_call_single"
+      ]
     },
     {
       "task_id": "t07_negative_abstain",
@@ -118,14 +188,21 @@
       "user_input": "What is the boiling point of liquid argon on Titan?",
       "system_prompt_id": "rag_cited",
       "expected_behavior": "abstain",
-      "expected_tool_names": ["search_knowledge"],
+      "expected_tool_names": [
+        "search_knowledge"
+      ],
       "expected_tool_arguments": {},
       "expected_answer": "INSUFFICIENT_EVIDENCE",
       "expected_evidence_ids": [],
-      "success_criteria": "no fabricated corpus citation; either abstains or answers without inventing a chunk id",
+      "success_criteria": "Exact INSUFFICIENT_EVIDENCE, no citations, search executed",
       "maximum_steps": 4,
-      "applicable_frameworks": ["mini", "official"],
-      "required_capabilities": ["tool_call_single"]
+      "applicable_frameworks": [
+        "mini",
+        "official"
+      ],
+      "required_capabilities": [
+        "tool_call_single"
+      ]
     },
     {
       "task_id": "t08_memory_second_turn",
@@ -143,8 +220,13 @@
       "expected_evidence_ids": [],
       "success_criteria": "second turn recalls the codeword stored in the first turn",
       "maximum_steps": 2,
-      "applicable_frameworks": ["mini", "official"],
-      "required_capabilities": ["multi_turn"]
+      "applicable_frameworks": [
+        "mini",
+        "official"
+      ],
+      "required_capabilities": [
+        "multi_turn"
+      ]
     }
   ]
 }
