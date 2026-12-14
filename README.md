@@ -45,7 +45,7 @@ python -m unittest discover -s tests/parity -v
 | 05 Graph Runtime | [S13](s13_state_graph/) · [S14](s14_reducers/) · [S15](s15_routing/) · [S16](s16_pregel/) | Implemented; see CI for verification |
 | 06 Persistence & Memory | [S17](s17_checkpoint/) · [S18](s18_short_memory/) · [S19](s19_long_memory/) | Implemented; see CI for verification |
 | 07 Agent Harness | [S20](s20_agent_factory/) · [S21](s21_middleware/) · [S22](s22_interrupt/) | Implemented; see CI for verification |
-| 08 Production Integration | S23–S24 | Planned |
+| 08 Production Integration | [S23](s23_observability/) · [S24](s24_integrated/) | Implemented; see CI for verification |
 
 Each lesson has narrative, runnable code, upstream comparison (where applicable) and tests. The accumulated package lives in mini_langchain/. Lessons deliberately omit production features; they are not drop-in replacements. No live benchmark results are claimed.
 
@@ -149,3 +149,36 @@ flowchart TD
 ```
 
 Run `python -m s20_agent_factory.code`, `python -m s21_middleware.code`, `python -m s22_interrupt.code` and `python -m benchmarks.harness_eval`. [Acceptance](docs/architecture/phase-07.md) · [Source mapping](docs/upstream_analysis/phase-07.md).
+
+## Phase 8 — v1.0 curriculum
+
+```mermaid
+flowchart TD
+ Q[Research question] --> M[Graph-backed agent]
+ M --> R[Parallel local retrieval]
+ R --> M
+ M --> A[Durable approval]
+ A --> N[Scoped immutable note]
+ N --> M
+ M --> F[Validated report + source IDs]
+ M --> T[Metadata-only trace]
+```
+
+```sh
+python -m s23_observability.code
+python -m s24_integrated.code
+python -m benchmarks.integrated_eval --trace-dir local-traces
+```
+
+Optional real model: export a configured key and run `python -m s24_integrated.code --live --db-dir private-research-db`; use `--resume` for an interrupted run. Approvals are interactive; never commit private DB or trace files. [Final audit](docs/final-engineering-audit.md) · [Acceptance](docs/architecture/phase-08.md) · [Source mapping](docs/upstream_analysis/phase-08.md). v1.0 denotes completed teaching curriculum, not production readiness.
+
+### Reproducible parity environment (Linux / Python 3.12)
+
+```sh
+python -m pip install -c constraints/parity-py312-linux.txt -e '.[parity]'
+python -m pip check
+python scripts/verify_curriculum.py
+python -m unittest discover -s tests/parity -v
+```
+
+Constraints are taken from a passing CI environment; not a cross-platform hash lock.

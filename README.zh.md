@@ -2,7 +2,7 @@
 
 不是 API 使用教程，而是通过最小实现理解框架抽象。参考 learn-claude-code 的独立章节教学方式。
 
-当前阶段：Phase 07，Agent Factory → Middleware → Approval / Structured Output。后续阶段见 [ROADMAP](ROADMAP.md)。
+当前阶段：Phase 08，Observability → Integrated Research Agent（v1.0 教学课程）。后续阶段见 [ROADMAP](ROADMAP.md)。
 
 ```sh
 python -m s01_raw_llm.code
@@ -52,3 +52,11 @@ python -m unittest discover -s tests -v
 - [S21 Middleware](s21_middleware/README.zh.md)
 - [S22 Interrupt](s22_interrupt/README.zh.md)
 - [Phase 7 验收](docs/architecture/phase-07.md)
+
+- [S23 Observability](s23_observability/README.zh.md)
+- [S24 Integrated Agent](s24_integrated/README.zh.md)
+- [Phase 8 验收](docs/architecture/phase-08.md)
+- [最终工程审查](docs/final-engineering-audit.md)
+- `python -m benchmarks.integrated_eval --trace-dir local-traces` 实际运行本地集成实验，默认预设模型响应，不代表在线模型效果。
+
+Linux / Python 3.12 官方对照环境：`python -m pip install -c constraints/parity-py312-linux.txt -e '.[parity]'`。约束版本来自已通过的 CI，而非跨平台哈希锁。`python scripts/verify_curriculum.py` 验证 24 章结构与自主框架依赖边界。

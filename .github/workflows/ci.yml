@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - run: python scripts/verify_curriculum.py
       - run: python -m unittest discover -s tests -v
       - run: |
           python -m s01_raw_llm.code
@@ -39,6 +40,18 @@ jobs:
           python -m s20_agent_factory.code
           python -m s21_middleware.code
           python -m s22_interrupt.code
+          python -m s23_observability.code
+          python -m s24_integrated.code
+      - name: Integrated evaluation
+        run: |
+          set -o pipefail
+          python -m benchmarks.integrated_eval --trace-dir integrated-traces | tee integrated-eval.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integrated-eval-${{ matrix.python }}
+          path: |
+            integrated-eval.jsonl
+            integrated-traces/
       - name: Harness approval evaluation
         run: |
           set -o pipefail
@@ -78,7 +91,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -e '.[parity]'
+      - run: python -m pip install -c constraints/parity-py312-linux.txt -e '.[parity]'
       - run: python -m unittest discover -s tests/parity -v
       - run: |
           python -m s02_messages.official
@@ -102,3 +115,8 @@ jobs:
           python -m s20_agent_factory.official
           python -m s21_middleware.official
           python -m s22_interrupt.official
+          python -m s23_observability.official
+          python -m s24_integrated.official
+      - run: python -m pip check
+      - name: Resolved parity dependencies
+        run: python -m pip freeze
