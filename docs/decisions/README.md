@@ -8,7 +8,6 @@
 | [ADR-001](ADR-001.md) | 专用 bounded loop | V01 |
 | [ADR-002](ADR-002.md) | 保留内联扩展直到新约束出现 | V02 |
 | [ADR-003](ADR-003.md) | 分离物理调用边界及职责 | CE-001 / V03 |
-
 | [ADR-004](ADR-004.md) | 观察型 Hooks | V04 / CE-003 |
 | [ADR-005](ADR-005.md) | 可组合模型 Wrappers | CE-002–004 / V05 |
 
