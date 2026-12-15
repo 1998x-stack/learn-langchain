@@ -11,3 +11,7 @@
 | V03 | 最多 4 次请求 | 4 次请求、任务完成、1 次工具执行 |
 
 runner 读取真实请求计数、状态及结果并断言三组条件；输出 JSON，违反预期时 exit 1。用相同模型脚本和工具隔离架构差异。不能据此推断实际模型准确率、延迟或生产可靠性。后续 nested retry experiment 将研究多层重试导致的乘法增长；本实验仅是单层重试。
+
+## CE-004 — Nested retry
+
+Run `python counterexamples/retry_amplification/nested.py`. Same three initial transient failures, then success: one retry layer stops after two attempts, two layers reach four and return ok, two layers with shared budget 3 stop before attempt four. Each has one logical step, no tools. A physical bound caps transport attempts, not arbitrary wrapper execution. The original CE-001 entrypoint is unchanged.
