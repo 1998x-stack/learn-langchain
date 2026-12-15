@@ -230,3 +230,7 @@ Constraints are taken from a passing CI environment; not a cross-platform hash l
 - `python scripts/run_framework_evaluation.py --live --repetitions 2 --max-requests 120` explicitly uses the selected provider credential.
 - `python scripts/run_framework_evaluation.py --replay <rows.jsonl>` re-scores private recorded observations using the matching manifest/dataset, no model calls.
 - Failed durable steps are inspectable; retry needs the current `retry_event_id`, or explicitly abort. See [engineering design](docs/engineering/README.md).
+
+## Harness architecture evolution lab
+
+A separate research track, [V00–V03](harness-evolution/README.md), derives architecture from changing requirements, executable counterexamples and [ADRs](docs/decisions/README.md). Run `python counterexamples/retry_amplification/run.py` to observe logical versus physical model-call budgets. V04–V09 are planned; existing 24 lessons and runtime remain unchanged. Evidence is offline fixture only.
