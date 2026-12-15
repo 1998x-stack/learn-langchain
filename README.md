@@ -233,4 +233,6 @@ Constraints are taken from a passing CI environment; not a cross-platform hash l
 
 ## Harness architecture evolution lab
 
-A separate research track, [V00–V03](harness-evolution/README.md), derives architecture from changing requirements, executable counterexamples and [ADRs](docs/decisions/README.md). Run `python counterexamples/retry_amplification/run.py` to observe logical versus physical model-call budgets. V04–V09 are planned; existing 24 lessons and runtime remain unchanged. Evidence is offline fixture only.
+A separate research track, [V00–V05](harness-evolution/README.md), derives architecture from changing requirements, executable counterexamples and [ADRs](docs/decisions/README.md). Run `python counterexamples/retry_amplification/run.py` to observe logical versus physical model-call budgets. V06–V09 are planned; existing 24 lessons and runtime remain unchanged. Evidence is offline fixture only.
+
+V04/V05: observe versus control, wrapper order, fallback and nested retries. Run `python harness-evolution/experiments.py all`.

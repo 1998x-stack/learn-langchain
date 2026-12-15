@@ -5,9 +5,9 @@
 | 实验 | 阶段 | 状态 |
 |---|---|---|
 | [逻辑预算 vs 物理请求预算](retry_amplification/) | V02–V03 | 可运行 |
-| Middleware Order | V05 | 计划 |
-| Exception Propagation | V04–V05 | 计划 |
-| Nested Retry Amplification | V05–V06 | 计划；与当前单层重试实验不同 |
+| [CE-002 Middleware Order](middleware_order/) | V05 | 可运行 |
+| [CE-003 Exception Propagation](exception_propagation/) | V04–V05 | 可运行 |
+| [CE-004 Nested Retry Amplification](retry_amplification/) | V05 | 可运行；不同于 CE-001 |
 | Continuation Misuse | V06 | 计划 |
 | Context Mutation | V07 | 计划 |
 | Permission Expansion | V06–V07 | 计划 |
