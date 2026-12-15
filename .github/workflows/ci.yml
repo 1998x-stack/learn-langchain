@@ -26,6 +26,7 @@ jobs:
           mkdir -p ci-artifacts
           python counterexamples/retry_amplification/run.py > ci-artifacts/harness-evolution.json
           python harness-evolution/experiments.py all > ci-artifacts/harness-hooks-wrappers.json
+          python harness-evolution/execution_experiments.py all > ci-artifacts/harness-execution-control.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

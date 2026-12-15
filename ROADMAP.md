@@ -49,4 +49,4 @@ Evaluation v3 and durable lifecycle journal: [design and boundaries](docs/engine
 
 ## Harness architecture evolution (separate research track)
 
-Priority: independently derive Hooks, Middleware and Extensions, not add more production features. V00–V05 implemented; historical branches `research/harness-evolution-v00-v03` and `research/harness-evolution-v04-v05`; verify via CI. [Lab roadmap](harness-evolution/README.md) · [Counterexamples](counterexamples/README.md) · [ADRs](docs/decisions/README.md). V06–V09 remain planned. Task-level pending writes remain a separate deferred milestone.
+Priority: independently derive Hooks, Middleware and Extensions, not add more production features. V00–V06 implemented; historical branches `research/harness-evolution-v00-v03` and `research/harness-evolution-v04-v05`, `research/harness-evolution-v06`; verify via CI. [Lab roadmap](harness-evolution/README.md) · [Counterexamples](counterexamples/README.md) · [ADRs](docs/decisions/README.md). V07–V09 remain planned. Task-level pending writes remain a separate deferred milestone.

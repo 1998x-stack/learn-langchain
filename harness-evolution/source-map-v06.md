@@ -1,0 +1,7 @@
+# V06 source mapping (pinned source, not runtime parity)
+
+- [Official Model middleware contract, lines 505–582](https://github.com/langchain-ai/langchain/blob/8026ff076cee81e111c2deea4ab9e20d5c254fa7/libs/langchain_v1/langchain/agents/middleware/types.py#L505-L582): handler may be invoked multiple times or skipped; can alter request and response. V06 preserves legal sequential model retry but confines handler to an active layer and owner thread.
+- [Existing mini middleware](https://github.com/1998x-stack/learn-langchain/blob/1d3070f6ba98a3fb8b04c900ba7a4ebc28247c00/mini_langchain/agents/middleware.py): wrap_chain applies single-use to both model and tool continuation. V06 explicitly separates the two policies and adds lifetime checks.
+- [Existing mini harness](https://github.com/1998x-stack/learn-langchain/blob/1d3070f6ba98a3fb8b04c900ba7a4ebc28247c00/mini_langchain/agents/harness.py): validates selected tools against registry and prior selection; tool terminal verifies approved call envelope. V06 uses a fixed role subset and immutable call, with no durable approval. V06 adds conservative current-response provenance; not a claim that upstream uses the same rule.
+
+V06 deliberately rejects fabricated tool calls even when the tool is visible. Other frameworks may support trusted middleware-generated calls or synthetic tool results under a separate policy. V06's one-call tool receipt contract is not a general-purpose upstream compatibility layer.
