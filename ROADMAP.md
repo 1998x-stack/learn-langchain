@@ -46,3 +46,7 @@ Entry points: `scripts/run_all_tests.py`, `scripts/run_all_examples.py`,
 ## Post-curriculum engineering
 
 Evaluation v3 and durable lifecycle journal: [design and boundaries](docs/engineering/README.md). No additional teaching sessions; task-level pending writes, leases and live v3 reruns remain separate milestones.
+
+## Harness architecture evolution (separate research track)
+
+Priority: independently derive Hooks, Middleware and Extensions, not add more production features. V00–V03 implemented on `research/harness-evolution-v00-v03`; verify via CI. [Lab roadmap](harness-evolution/README.md) · [Counterexamples](counterexamples/README.md) · [ADRs](docs/decisions/README.md). V04–V09 remain planned. Task-level pending writes remain a separate deferred milestone.
