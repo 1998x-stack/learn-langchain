@@ -2,7 +2,7 @@
 
 目标：从问题出发推导抽象，而不是缩小版复制官方框架。此实验线独立于既有 S01–S24 和 mini_langchain，不替换成熟 Harness。历史版本不可通过导入未来版本来“修复”。
 
-## 当前可运行：V00–V05
+## 当前可运行：V00–V06
 
 从仓库根目录执行（Python 3.11+，无需依赖或凭据）：
 
@@ -15,6 +15,8 @@ python counterexamples/retry_amplification/run.py
 python harness-evolution/run.py v04
 python harness-evolution/run.py v05
 python harness-evolution/experiments.py all
+python harness-evolution/run.py v06
+python harness-evolution/execution_experiments.py all
 python -m unittest discover -s tests -p 'test_harness_evolution*.py' -v
 ```
 
@@ -28,7 +30,7 @@ run.py 输出真实执行得到的 JSON：请求、调用次数、工具执行�
 | [V03](v03_responsibility_extraction/) | 每次物理调用必须受预算约束 | 预算检查先于调用；正常请求与 V02 相同 | 已实现，CI 验证 |
 | [V04](v04_lifecycle_hooks/) | 可插拔的生命周期观察；避免每次修改编排器 | 注册、顺序、异常行为 | 已实现，CI 验证 |
 | [V05](v05_middleware_composition/) | 围绕调用的控制行为；观察 Hooks 与 Wrappers 对照 | 顺序、短路、异常、重试 | 已实现，CI 验证 |
-| V06 | continuation 与授权边界 | 禁止重复副作用、权限扩张 | 未实现 |
+| [V06](v06_execution_control/) | continuation 与授权边界 | 作用域、单次工具入口、来源、权限 | 已实现，CI 验证 |
 | V07 | 上下文与状态所有权 | 隔离、变更传播、并发反例 | 未实现 |
 | V08 | 扩展系统与组合约束 | 冲突、依赖、注册顺序 | 未实现 |
 | V09 | 集成 Harness | 与现有实现及固定上游源码对照，回顾代价 | 未实现 |
@@ -47,4 +49,4 @@ run.py 输出真实执行得到的 JSON：请求、调用次数、工具执行�
 
 [既有 Harness 源码映射](../docs/upstream_analysis/phase-07.md) 提供成熟实现的固定版本参考。此批次不宣称官方 API parity，也不声称是 LangChain 的历史演进过程；这些是教学用的替代设计。
 
-V04–V05 重点：观察与控制是两种契约；参见 [源码映射](source-map-v04-v05.md)。下一步 V06 研究 continuation 有效期与工具副作用。
+V04–V05 重点：观察与控制是两种契约；参见 [源码映射](source-map-v04-v05.md)。V06 已研究 continuation 有效期与工具副作用。下一步 V07 研究 context/state 所有权。

@@ -87,6 +87,8 @@ python scripts/run_framework_evaluation.py --live
 
 ## Agent Harness 架构演进研究线
 
-新增独立的 [Harness Evolution Lab（V00–V05）](harness-evolution/README.md)，通过需求演进、[反例](counterexamples/README.md) 与 [ADR](docs/decisions/README.md) 推导架构。运行 `python counterexamples/retry_amplification/run.py` 观察逻辑步数与物理请求预算的差异。V06–V09 尚未实现，原有课程及成熟运行时保持不变。仅离线 fixture 证据。
+新增独立的 [Harness Evolution Lab（V00–V06）](harness-evolution/README.md)，通过需求演进、[反例](counterexamples/README.md) 与 [ADR](docs/decisions/README.md) 推导架构。运行 `python counterexamples/retry_amplification/run.py` 观察逻辑步数与物理请求预算的差异。V07–V09 尚未实现，原有课程及成熟运行时保持不变。仅离线 fixture 证据。
 
 V04/V05：观察 Hooks 与控制 Wrappers 的区别，执行 `python harness-evolution/experiments.py all` 复现顺序、异常与嵌套重试反例。
+
+V06：continuation 作用域、工具单次入口、授权与响应来源，运行 `python harness-evolution/execution_experiments.py all`。

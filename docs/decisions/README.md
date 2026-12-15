@@ -10,5 +10,6 @@
 | [ADR-003](ADR-003.md) | 分离物理调用边界及职责 | CE-001 / V03 |
 | [ADR-004](ADR-004.md) | 观察型 Hooks | V04 / CE-003 |
 | [ADR-005](ADR-005.md) | 可组合模型 Wrappers | CE-002–004 / V05 |
+| [ADR-006](ADR-006.md) | 按能力约束 continuation 与授权 | CE-005–006 / V06 |
 
-来源参考：[固定上游版本](../upstream_analysis/phase-07.md)。V06–V09 尚未实现或作出最终决策。实验轨迹是 fixture 执行证据；官方实现对照是后续单独的验收项。
+来源参考：[固定上游版本](../upstream_analysis/phase-07.md)。V07–V09 尚未实现或作出最终决策。实验轨迹是 fixture 执行证据；官方实现对照是后续单独的验收项。
