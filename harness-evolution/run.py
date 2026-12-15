@@ -9,6 +9,8 @@ VERSIONS = {
     "v01": "v01_hardcoded_loop",
     "v02": "v02_feature_accumulation",
     "v03": "v03_responsibility_extraction",
+    "v04": "v04_lifecycle_hooks",
+    "v05": "v05_middleware_composition",
 }
 
 
@@ -18,7 +20,7 @@ def experiment(version: str, scenario: str, max_steps: int = 3,
         raise ValueError("v00 only supports the direct fixture")
     if version == "v01" and scenario == "hidden":
         raise ValueError("role routing starts in v02")
-    if version != "v03" and max_attempts is not None:
+    if version not in ("v03", "v04", "v05") and max_attempts is not None:
         raise ValueError("physical attempt limit starts in v03")
     fixture = Fixture(scenario)
     module = importlib.import_module(VERSIONS[version] + ".code")
@@ -38,7 +40,7 @@ def experiment(version: str, scenario: str, max_steps: int = 3,
         error = type(exc).__name__
     return {"version": version, "scenario": scenario, "evidence_mode": "offline_fixture",
             "status": "failed" if error else "completed", "error": error, "answer": answer,
-            "physical_model_attempts": len(fixture.requests), "logical_model_starts": audit.count("logical_model_start") if version in ("v02", "v03") else None,
+            "physical_model_attempts": len(fixture.requests), "logical_model_starts": audit.count("logical_model_start") if version in ("v02", "v03", "v04", "v05") else None,
             "tool_executions": len(fixture.effects), "requests": fixture.requests, "audit": audit}
 
 
